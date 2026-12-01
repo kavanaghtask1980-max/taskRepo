@@ -1,4 +1,4 @@
-name: Java CI - Build & Static Verification
+name: Java CI - Full Cloud E2E & Docker Grid
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-verify:
+  cloud-e2e-grid:
     runs-on: ubuntu-latest
 
     steps:
@@ -22,8 +22,68 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Compile Framework & Test Suites
-        run: mvn clean test-compile
+      - name: Compile Framework & Validate Compose Blueprint
+        run: |
+          mvn clean test-compile
+          docker compose config
 
-      - name: Validate Docker Compose Blueprint
-        run: docker compose config
+      - name: Boot Docker Selenium Grid (Hub + Chrome, Edge, Firefox)
+        run: docker compose up -d --wait
+
+      - name: Boot Ephemeral Jenkins SUT on Grid Network
+        run: |
+          mkdir -p /tmp/jenkins-init
+          cat << 'EOF' > /tmp/jenkins-init/basic-security.groovy
+          import jenkins.model.*
+          import hudson.security.*
+          import jenkins.security.ApiTokenProperty
+
+          def instance = Jenkins.getInstance()
+          def realm = new HudsonPrivateSecurityRealm(false)
+          def user = realm.createAccount("kavanaghtom1980", "CiAdminPass123!")
+          def tokenProp = user.getProperty(ApiTokenProperty.class)
+          def result = tokenProp.tokenStore.generateNewToken("github-ci-token")
+          user.save()
+          new File("/tmp/ci-token.txt").text = result.plainValue
+
+          instance.setSecurityRealm(realm)
+          def strategy = new FullControlOnceLoggedInAuthorizationStrategy()
+          strategy.setAllowAnonymousRead(false)
+          instance.setAuthorizationStrategy(strategy)
+          instance.save()
+          EOF
+
+          docker run -d --name jenkins-sut --network jenkins_auto_grid-net \
+            -p 8080:8080 \
+            -e JAVA_OPTS="-Djenkins.install.runSetupWizard=false" \
+            -v /tmp/jenkins-init/basic-security.groovy:/usr/share/jenkins/ref/init.groovy.d/basic-security.groovy \
+            jenkins/jenkins:lts-jdk21
+
+          echo "Waiting for ephemeral Jenkins to boot..."
+          until docker exec jenkins-sut test -f /tmp/ci-token.txt 2>/dev/null && curl -fs http://localhost:8080/login >/dev/null; do
+            sleep 3
+          done
+          echo "JENKINS_TOKEN=$(docker exec jenkins-sut cat /tmp/ci-token.txt)" >> $GITHUB_ENV
+
+      - name: Execute Automated Suites Against Cloud Docker Grid
+        env:
+          JENKINS_PASS: CiAdminPass123!
+        run: |
+          mvn test -Psmoke -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
+          mvn test -Psanity -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
+
+      - name: Upload ExtentReports & Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-grid-test-reports
+          path: |
+            reports/
+            target/surefire-reports/
+          if-no-files-found: ignore
+
+      - name: Tear Down Cloud Containers
+        if: always()
+        run: |
+          docker rm -f jenkins-sut || true
+          docker compose down
