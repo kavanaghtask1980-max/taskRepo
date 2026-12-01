@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="ParallelCrossBrowserSuite" parallel="tests" thread-count="2">
+
+    <listeners>
+        <listener class-name="listener.MyTestNGListener" />
+    </listeners>
+
+    <test name="Chrome - Sanity and API">
+        <parameter name="browser" value="Chrome" />
+        <classes>
+            <class name="tests.sanity.JenkinsSanityTests" />
+            <class name="tests.api.JenkinsApiContractTests" />
+        </classes>
+    </test>
+
+    <test name="Edge - Smoke and Negative">
+        <parameter name="browser" value="Edge" />
+        <classes>
+            <class name="tests.smoke.JenkinsSmokeTests" />
+            <class name="tests.negative.NegativeValidationTests" />
+        </classes>
+    </test>
+
+    <test name="Firefox - Smoke and Security">
+        <parameter name="browser" value="Firefox" />
+        <classes>
+            <class name="tests.smoke.JenkinsSmokeTests" />
+            <class name="tests.security.SecurityAccessTests" />
+        </classes>
+    </test>
+
+</suite>

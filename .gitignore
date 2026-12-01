@@ -1,0 +1,9 @@
+/target/
+/reports/
+/test-output/
+/videos/
+/.settings/
+/.vscode/
+**/secrets.properties
+*.env
+hs_err_pid*.log
