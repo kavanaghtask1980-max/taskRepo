@@ -27,10 +27,14 @@ jobs:
           mvn clean test-compile
           docker compose config
 
-      - name: Boot Docker Selenium Grid + Video Recorder
+      - name: Boot Docker Selenium Grid + Video Recorder (Least-Privilege Volume)
         run: |
+          source .env
           mkdir -p videos
-          chmod 777 videos
+          SEL_UID=$(docker run --rm --entrypoint id "selenium/video:${VIDEO_NODE_TAG}" -u)
+          SEL_GID=$(docker run --rm --entrypoint id "selenium/video:${VIDEO_NODE_TAG}" -g)
+          sudo chown -R "${SEL_UID}:${SEL_GID}" videos
+          chmod 755 videos
           docker compose --profile record up -d --wait
 
       - name: Boot Ephemeral Jenkins SUT (With Git Plugin)
@@ -76,10 +80,10 @@ jobs:
         env:
           JENKINS_PASS: CiAdminPass123!
         run: |
-          mvn test -Psmoke -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
-          mvn test -Psanity -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
-          mvn test -Pregression -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
-          mvn test -Pparallel-grid -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
+          mvn test -Psmoke -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
+          mvn test -Psanity -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
+          mvn test -Pregression -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
+          mvn test -Pparallel-grid -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
 
       - name: Stop Video Container to Finalize MP4
         if: always()
