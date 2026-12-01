@@ -89,22 +89,29 @@ public class JenkinsApiClient {
         }
     }
 
-    public int resetAllJobsExcept(String protectedJobName) {
-        List<String> jobs = getAllJobNames();
-        int deletedCount = 0;
-
-        for (String job : jobs) {
-            boolean isProtected = (protectedJobName != null && job.equalsIgnoreCase(protectedJobName))
-                    || DEFAULT_PROTECTED_JOBS.stream().anyMatch(p -> p.equalsIgnoreCase(job));
-
-            if (!isProtected) {
-                int status = deleteJob(job);
-                System.out.println("[API Reset] Deleted '" + job + "' -> HTTP " + status);
-                deletedCount++;
+    public int resetAllJobsExcept(String protectedJobsCsv) {
+        java.util.Set<String> protectedSet = new java.util.HashSet<>(DEFAULT_PROTECTED_JOBS);
+        if (protectedJobsCsv != null && !protectedJobsCsv.isBlank()) {
+            for (String item : protectedJobsCsv.split(",")) {
+                String trimmed = item.trim();
+                if (!trimmed.isEmpty()) {
+                    protectedSet.add(trimmed);
+                }
             }
         }
-        return deletedCount;
+
+        int removedCount = 0;
+        for (String jobName : getAllJobNames()) {
+            if (!protectedSet.contains(jobName)) {
+                int status = deleteJob(jobName);
+                System.out.println("[API Reset] Deleted '" + jobName + "' -> HTTP " + status);
+                removedCount++;
+            }
+        }
+        return removedCount;
     }
+
+
 
     public int wipeAllJobs() {
         List<String> jobs = getAllJobNames();
