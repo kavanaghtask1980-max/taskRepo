@@ -79,9 +79,11 @@ services:
       - DISPLAY_CONTAINER_NAME=selenium-chrome
       - SE_NODE_GRID_URL=http://selenium-hub:4444
       - SE_VIDEO_FILE_NAME=chrome-session.mp4
+      - SE_RECORD_ALL_SESSIONS=true
     networks:
       - grid-net
 
 networks:
   grid-net:
     driver: bridge
+
