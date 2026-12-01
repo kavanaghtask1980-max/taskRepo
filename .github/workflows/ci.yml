@@ -69,12 +69,14 @@ jobs:
           done
           echo "JENKINS_TOKEN=$(docker exec jenkins-sut cat /tmp/ci-token.txt)" >> $GITHUB_ENV
 
-      - name: Execute Automated Suites Against Cloud Docker Grid
+      - name: Execute Full Pyramid & 3-Browser Parallel Grid in Cloud
         env:
           JENKINS_PASS: CiAdminPass123!
         run: |
           mvn test -Psmoke -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
           mvn test -Psanity -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
+          mvn test -Pregression -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
+          mvn test -Pparallel-grid -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
 
       - name: Upload ExtentReports & Screenshots
         if: always()
