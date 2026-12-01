@@ -1,7 +1,6 @@
 package driver;
 
 import java.net.URI;
-import java.time.Duration;
 import java.util.Map;
 
 import org.openqa.selenium.MutableCapabilities;
@@ -15,7 +14,6 @@ import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.remote.RemoteWebDriver;
-import org.openqa.selenium.remote.http.ClientConfig;
 
 import config.ConfigManager;
 
@@ -94,16 +92,9 @@ public class DriverFactory {
     private static WebDriver startRemoteDriver(MutableCapabilities options) {
         String gridUrl = ConfigManager.getEnv("grid_url") != null
                 ? ConfigManager.getEnv("grid_url")
-                : "http://127.0.0.1:4444";
+                : "http://localhost:4444";
         try {
-            ClientConfig config = ClientConfig.defaultConfig()
-                    .baseUri(URI.create(gridUrl))
-                    .version("HTTP_1_1")
-                    .readTimeout(Duration.ofSeconds(120));
-            return RemoteWebDriver.builder()
-                    .oneOf(options)
-                    .config(config)
-                    .build();
+            return new RemoteWebDriver(URI.create(gridUrl).toURL(), options);
         } catch (Exception e) {
             throw new RuntimeException("Failed to initialize RemoteWebDriver at: " + gridUrl, e);
         }
