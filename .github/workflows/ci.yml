@@ -13,10 +13,10 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
@@ -53,7 +53,10 @@ jobs:
           instance.save()
           EOF
 
-          docker run -d --name jenkins-sut --network jenkins_auto_grid-net \
+          GRID_NET=$(docker network ls --filter name=grid-net --format '{{.Name}}' | head -n 1)
+          echo "Attaching ephemeral Jenkins SUT to Docker network: $GRID_NET"
+
+          docker run -d --name jenkins-sut --network "$GRID_NET" \
             -p 8080:8080 \
             -e JAVA_OPTS="-Djenkins.install.runSetupWizard=false" \
             -v /tmp/jenkins-init/basic-security.groovy:/usr/share/jenkins/ref/init.groovy.d/basic-security.groovy \
