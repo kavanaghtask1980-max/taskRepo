@@ -32,6 +32,7 @@ jobs:
 
       - name: Boot Ephemeral Jenkins SUT on Grid Network
         run: |
+          echo "127.0.0.1 jenkins-sut" | sudo tee -a /etc/hosts
           mkdir -p /tmp/jenkins-init
           cat << 'EOF' > /tmp/jenkins-init/basic-security.groovy
           import jenkins.model.*
