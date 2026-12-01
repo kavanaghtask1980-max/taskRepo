@@ -36,6 +36,9 @@ public class DriverFactory {
         String mobileDevice = System.getProperty("device", "").trim();
 
         MutableCapabilities options = buildBrowserOptions(browser, isHeadless, isGrid, mobileDevice);
+        if (isGrid) {
+            options.setCapability("se:recordVideo", true);
+        }
         WebDriver driver = isGrid ? startRemoteDriver(options) : startLocalDriver(browser, options);
         driverThreadLocal.set(driver);
         return driver;
