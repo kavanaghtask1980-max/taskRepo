@@ -28,7 +28,10 @@ jobs:
           docker compose config
 
       - name: Boot Docker Selenium Grid + Video Recorder
-        run: docker compose --profile record up -d --wait
+        run: |
+          mkdir -p videos
+          chmod 777 videos
+          docker compose --profile record up -d --wait
 
       - name: Boot Ephemeral Jenkins SUT (With Git Plugin)
         run: |
@@ -80,7 +83,9 @@ jobs:
 
       - name: Stop Video Container to Finalize MP4
         if: always()
-        run: docker stop selenium-chrome-video || true
+        run: |
+          docker stop selenium-chrome-video || true
+          ls -lh videos/ || true
 
       - name: Upload ExtentReports, Screenshots & MP4 Video
         if: always()
