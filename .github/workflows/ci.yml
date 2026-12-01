@@ -80,10 +80,10 @@ jobs:
         env:
           JENKINS_PASS: CiAdminPass123!
         run: |
-          mvn test -Psmoke -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
-          mvn test -Psanity -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
-          mvn test -Pregression -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
-          mvn test -Pparallel-grid -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
+          mvn test -Psmoke -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
+          mvn test -Psanity -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
+          mvn test -Pregression -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
+          mvn test -Pparallel-grid -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
 
       - name: Stop Video Container to Finalize MP4
         if: always()
