@@ -27,10 +27,10 @@ jobs:
           mvn clean test-compile
           docker compose config
 
-      - name: Boot Docker Selenium Grid (Hub + Chrome, Edge, Firefox)
-        run: docker compose up -d --wait
+      - name: Boot Docker Selenium Grid + Video Recorder
+        run: docker compose --profile record up -d --wait
 
-      - name: Boot Ephemeral Jenkins SUT on Grid Network
+      - name: Boot Ephemeral Jenkins SUT (With Git Plugin)
         run: |
           echo "127.0.0.1 jenkins-sut" | sudo tee -a /etc/hosts
           mkdir -p /tmp/jenkins-init
@@ -55,7 +55,6 @@ jobs:
           EOF
 
           GRID_NET=$(docker network ls --filter name=grid-net --format '{{.Name}}' | head -n 1)
-          echo "Attaching ephemeral Jenkins SUT to Docker network: $GRID_NET"
 
           docker run -d --name jenkins-sut --network "$GRID_NET" \
             -p 8080:8080 \
@@ -70,20 +69,27 @@ jobs:
           done
           echo "JENKINS_TOKEN=$(docker exec jenkins-sut cat /tmp/ci-token.txt)" >> $GITHUB_ENV
 
-      - name: Execute Full 3-Browser Parallel Grid & Regression Suites
+      - name: Execute Full Suites Against Cloud Docker Grid
         env:
           JENKINS_PASS: CiAdminPass123!
         run: |
-          mvn test -Pparallel-grid -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
+          mvn test -Psmoke -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
+          mvn test -Psanity -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
           mvn test -Pregression -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
+          mvn test -Pparallel-grid -Dgrid_run=Y -Dheadless=Y -Durl=http://jenkins-sut:8080/
 
-      - name: Upload ExtentReports & Screenshots
+      - name: Stop Video Container to Finalize MP4
+        if: always()
+        run: docker stop selenium-chrome-video || true
+
+      - name: Upload ExtentReports, Screenshots & MP4 Video
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cloud-grid-test-reports
           path: |
             reports/
+            videos/
             target/surefire-reports/
           if-no-files-found: ignore
 
@@ -91,4 +97,4 @@ jobs:
         if: always()
         run: |
           docker rm -f jenkins-sut || true
-          docker compose down
+          docker compose --profile record down
