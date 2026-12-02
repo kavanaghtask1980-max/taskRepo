@@ -1,4 +1,4 @@
-name: Java CI - Full Cloud E2E & Docker Grid
+name: Java CI - Parameterized Cloud E2E & Docker Grid
 
 on:
   push:
@@ -6,6 +6,32 @@ on:
   pull_request:
     branches: [ master ]
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Maven Test Profile to Execute'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - smoke
+          - sanity
+          - regression
+          - parallel-grid
+      strictA11y:
+        description: 'Enforce Strict Zero-Tolerance WCAG 2.1 AA Accessibility'
+        required: true
+        default: 'N'
+        type: choice
+        options:
+          - 'N'
+          - 'Y'
+
+env:
+  SUT_HOST: jenkins-sut
+  SUT_URL: http://jenkins-sut:8080/
+  JENKINS_USER: ${{ secrets.JENKINS_USER || 'kavanaghtom1980' }}
+  JENKINS_PASS: ${{ secrets.JENKINS_PASS || 'CiAdminPass123!' }}
 
 jobs:
   cloud-e2e-grid:
@@ -39,16 +65,16 @@ jobs:
 
       - name: Boot Ephemeral Jenkins SUT (With Git Plugin)
         run: |
-          echo "127.0.0.1 jenkins-sut" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 ${SUT_HOST}" | sudo tee -a /etc/hosts
           mkdir -p /tmp/jenkins-init
-          cat << 'EOF' > /tmp/jenkins-init/basic-security.groovy
+          cat << EOF > /tmp/jenkins-init/basic-security.groovy
           import jenkins.model.*
           import hudson.security.*
           import jenkins.security.ApiTokenProperty
 
           def instance = Jenkins.getInstance()
           def realm = new HudsonPrivateSecurityRealm(false)
-          def user = realm.createAccount("kavanaghtom1980", "CiAdminPass123!")
+          def user = realm.createAccount("${JENKINS_USER}", "${JENKINS_PASS}")
           def tokenProp = user.getProperty(ApiTokenProperty.class)
           def result = tokenProp.tokenStore.generateNewToken("github-ci-token")
           user.save()
@@ -63,7 +89,7 @@ jobs:
 
           GRID_NET=$(docker network ls --filter name=grid-net --format '{{.Name}}' | head -n 1)
 
-          docker run -d --name jenkins-sut --network "$GRID_NET" \
+          docker run -d --name "${SUT_HOST}" --network "${GRID_NET}" \
             -p 8080:8080 \
             -e JAVA_OPTS="-Djenkins.install.runSetupWizard=false" \
             -v /tmp/jenkins-init/basic-security.groovy:/usr/share/jenkins/ref/init.groovy.d/basic-security.groovy \
@@ -71,19 +97,27 @@ jobs:
             bash -c "jenkins-plugin-cli --plugins git && /usr/local/bin/jenkins.sh"
 
           echo "Waiting for ephemeral Jenkins + Git plugin to boot..."
-          until docker exec jenkins-sut test -f /tmp/ci-token.txt 2>/dev/null && curl -fs http://localhost:8080/login >/dev/null; do
+          until docker exec "${SUT_HOST}" test -f /tmp/ci-token.txt 2>/dev/null && curl -fs http://localhost:8080/login >/dev/null; do
             sleep 3
           done
-          echo "JENKINS_TOKEN=$(docker exec jenkins-sut cat /tmp/ci-token.txt)" >> $GITHUB_ENV
+          TOKEN_VAL=$(docker exec "${SUT_HOST}" cat /tmp/ci-token.txt)
+          echo "::add-mask::${TOKEN_VAL}"
+          echo "JENKINS_TOKEN=${TOKEN_VAL}" >> $GITHUB_ENV
 
-      - name: Execute Full Suites Against Cloud Docker Grid
-        env:
-          JENKINS_PASS: CiAdminPass123!
+      - name: Execute Parameterized Suites Against Cloud Docker Grid
         run: |
-          mvn test -Psmoke -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
-          mvn test -Psanity -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
-          mvn test -Pregression -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
-          mvn test -Pparallel-grid -Dgrid_run=Y -Dheadless=N -Durl=http://jenkins-sut:8080/
+          SELECTED_SUITE="${{ inputs.suite || 'all' }}"
+          STRICT_A11Y="${{ inputs.strictA11y || 'N' }}"
+          COMMON_FLAGS="-Dgrid_run=Y -Dheadless=Y -Durl=${SUT_URL} -DstrictA11y=${STRICT_A11Y}"
+
+          if [ "$SELECTED_SUITE" = "all" ]; then
+            mvn test -Psmoke $COMMON_FLAGS
+            mvn test -Psanity $COMMON_FLAGS
+            mvn test -Pregression $COMMON_FLAGS
+            mvn test -Pparallel-grid $COMMON_FLAGS
+          else
+            mvn test -P"$SELECTED_SUITE" $COMMON_FLAGS
+          fi
 
       - name: Stop Video Container to Finalize MP4
         if: always()
@@ -105,5 +139,5 @@ jobs:
       - name: Tear Down Cloud Containers
         if: always()
         run: |
-          docker rm -f jenkins-sut || true
+          docker rm -f "${SUT_HOST}" || true
           docker compose --profile record down
