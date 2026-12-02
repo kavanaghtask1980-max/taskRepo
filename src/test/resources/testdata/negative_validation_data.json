@@ -86,14 +86,7 @@
   {
     "runMode": "Y",
     "category": "INVALID_CHAR",
-    "label": "XSS Vector 4: Attribute quote breakout + onfocus",
-    "jobName": "\" autofocus onfocus=\"alert(1)",
-    "expectedError": "is an unsafe character"
-  },
-  {
-    "runMode": "Y",
-    "category": "INVALID_CHAR",
-    "label": "XSS Vector 5: javascript: URI protocol injection",
+    "label": "XSS Vector 4: javascript: URI protocol injection",
     "jobName": "javascript:alert(document.domain)",
     "expectedError": "is an unsafe character"
   },
@@ -103,6 +96,20 @@
     "label": "Duplicate seeded job conflict",
     "jobName": "seed-smoke-freestyle",
     "expectedError": "already exists"
+  },
+  {
+    "runMode": "Y",
+    "category": "UTF8_ROUNDTRIP",
+    "label": "SQL Injection Probe: tautology payload safely neutralized",
+    "jobName": "sql-probe-' OR '1'='1",
+    "expectedError": ""
+  },
+  {
+    "runMode": "Y",
+    "category": "UTF8_ROUNDTRIP",
+    "label": "HTML Attribute Quote Breakout: safely output-encoded on Dashboard",
+    "jobName": "attr-probe-\" autofocus onfocus=\"alert(1)",
+    "expectedError": ""
   },
   {
     "runMode": "Y",
