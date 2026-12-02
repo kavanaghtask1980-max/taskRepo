@@ -1,0 +1,149 @@
+[
+  {
+    "runMode": "Y",
+    "category": "BOUNDARY_DISABLED",
+    "label": "Empty string boundary (0 characters)",
+    "jobName": "",
+    "expectedError": ""
+  },
+  {
+    "runMode": "Y",
+    "category": "BOUNDARY_DISABLED",
+    "label": "Whitespace-only boundary (3 spaces)",
+    "jobName": "   ",
+    "expectedError": ""
+  },
+  {
+    "runMode": "Y",
+    "category": "STATE_NO_TYPE",
+    "label": "Valid name without selecting project type",
+    "jobName": "valid-state-check-job",
+    "expectedError": ""
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "Forward slash path separator",
+    "jobName": "bad/slash-job",
+    "expectedError": "is an unsafe character"
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "Backslash Windows path separator",
+    "jobName": "bad\\backslash-job",
+    "expectedError": "is an unsafe character"
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "Path traversal directory escape",
+    "jobName": "../../etc/passwd",
+    "expectedError": "is an unsafe character"
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "Wildcard asterisk character",
+    "jobName": "bad*wildcard-job",
+    "expectedError": "is an unsafe character"
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "Query string question mark",
+    "jobName": "bad?query-job",
+    "expectedError": "is an unsafe character"
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "Pipe shell redirection operator",
+    "jobName": "bad|pipe-job",
+    "expectedError": "is an unsafe character"
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "XSS Vector 1: Script tag injection",
+    "jobName": "<script>alert(1)</script>",
+    "expectedError": "is an unsafe character"
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "XSS Vector 2: HTML img onerror event handler",
+    "jobName": "<img src=x onerror=alert(1)>",
+    "expectedError": "is an unsafe character"
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "XSS Vector 3: SVG onload event handler",
+    "jobName": "<svg onload=alert(1)>",
+    "expectedError": "is an unsafe character"
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "XSS Vector 4: Attribute quote breakout + onfocus",
+    "jobName": "\" autofocus onfocus=\"alert(1)",
+    "expectedError": "is an unsafe character"
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "XSS Vector 5: javascript: URI protocol injection",
+    "jobName": "javascript:alert(document.domain)",
+    "expectedError": "is an unsafe character"
+  },
+  {
+    "runMode": "Y",
+    "category": "INVALID_CHAR",
+    "label": "Duplicate seeded job conflict",
+    "jobName": "seed-smoke-freestyle",
+    "expectedError": "already exists"
+  },
+  {
+    "runMode": "Y",
+    "category": "EMOJI_ROUNDTRIP",
+    "label": "4-byte UTF-8 Emoji surrogate pairs (Rocket & Fire)",
+    "jobName": "deploy-rocket-🚀🔥",
+    "expectedError": ""
+  },
+  {
+    "runMode": "Y",
+    "category": "UTF8_ROUNDTRIP",
+    "label": "European Latin diacritics (French/German/Spanish)",
+    "jobName": "freestyle-café-münchen-español",
+    "expectedError": ""
+  },
+  {
+    "runMode": "Y",
+    "category": "UTF8_ROUNDTRIP",
+    "label": "Japanese Katakana & Kanji multi-byte UTF-8",
+    "jobName": "テストジョブ-自動ビルド",
+    "expectedError": ""
+  },
+  {
+    "runMode": "Y",
+    "category": "UTF8_ROUNDTRIP",
+    "label": "Cyrillic script multi-byte UTF-8",
+    "jobName": "тестовая-сборка-проект",
+    "expectedError": ""
+  },
+  {
+    "runMode": "Y",
+    "category": "UTF8_ROUNDTRIP",
+    "label": "Arabic Right-to-Left (RTL) multi-byte UTF-8",
+    "jobName": "مشروع-الاختبار-التلقائي",
+    "expectedError": ""
+  },
+  {
+    "runMode": "Y",
+    "category": "UTF8_ROUNDTRIP",
+    "label": "Korean Hangul syllabic UTF-8",
+    "jobName": "자동화-테스트-파이프라인",
+    "expectedError": ""
+  }
+]

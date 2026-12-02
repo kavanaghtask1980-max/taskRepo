@@ -113,6 +113,7 @@
                                 <suiteXmlFile>src/test/resources/suites/smokeSuite.xml</suiteXmlFile>
                                 <suiteXmlFile>src/test/resources/suites/sanitySuite.xml</suiteXmlFile>
                                 <suiteXmlFile>src/test/resources/suites/regressionSuite.xml</suiteXmlFile>
+                                <!-- <suiteXmlFile>src/test/resources/suites/NegativeValidationTests.xml</suiteXmlFile> -->
                             </suiteXmlFiles>
                         </configuration>
                     </plugin>

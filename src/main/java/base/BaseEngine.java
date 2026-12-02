@@ -9,6 +9,7 @@ import java.util.List;
 import org.apache.commons.io.FileUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TakesScreenshot;
@@ -58,6 +59,38 @@ public class BaseEngine {
     }
 
     // --- Reusable Core Interaction Helpers ---
+
+    public void type(String locatorKey, String text) {
+        WebElement element = getElement(locatorKey);
+        element.clear();
+        element.sendKeys(text);
+    }
+
+    public void typeAndBlur(String locatorKey, String text) {
+        WebElement element = getElement(locatorKey);
+        element.clear();
+        element.sendKeys(text);
+        element.sendKeys(Keys.TAB);
+    }
+
+    public void typeViaJsAndBlur(String locatorKey, String text) {
+        WebElement element = getElement(locatorKey);
+        js.executeScript(
+                "arguments[0].value = arguments[1];"
+                + "arguments[0].dispatchEvent(new Event('input', { bubbles: true }));"
+                + "arguments[0].dispatchEvent(new Event('change', { bubbles: true }));",
+                element, text
+        );
+        element.sendKeys(Keys.TAB);
+    }
+
+    public void click(String locatorKey) {
+        getElement(locatorKey).click();
+    }
+
+    public String getNonEmptyText(String locatorKey) {
+        return getElement(locatorKey).getText().trim();
+    }
 
     public void jsClick(WebElement element) {
         js.executeScript("arguments[0].click();", element);
@@ -141,7 +174,6 @@ public class BaseEngine {
                 .withTags(List.of("wcag2a", "wcag2aa", "wcag21a", "wcag21aa"));
 
         if (!strictMode) {
-            // Suppress known baseline defects in third-party Jenkins UI while catching any new regressions
             builder.disableRules(List.of(
                     "aria-prohibited-attr",
                     "button-name",
@@ -163,7 +195,7 @@ public class BaseEngine {
             String msg = "WCAG [" + violation.getImpact().toUpperCase() + "] " + violation.getId()
                     + ": " + violation.getDescription() + " (" + violation.getNodes().size() + " elements)";
             if (test != null) {
-                test.log(Status.WARNING, msg);
+                test.log(Status.WARNING, escapeHtml(msg));
             }
             System.out.println(msg);
         }
@@ -174,11 +206,19 @@ public class BaseEngine {
         }
     }
 
-    // --- Reporting & Screenshots ---
+    // --- HTML-Safe Reporting & Screenshots ---
+
+    private String escapeHtml(String raw) {
+        if (raw == null) return "";
+        return raw.replace("&", "&amp;")
+                  .replace("<", "&lt;")
+                  .replace(">", "&gt;")
+                  .replace("\"", "&quot;");
+    }
 
     public void log(String message) {
         if (test != null) {
-            test.log(Status.INFO, message);
+            test.log(Status.INFO, escapeHtml(message));
         }
         System.out.println(message);
     }
@@ -205,7 +245,7 @@ public class BaseEngine {
 
     public void reportFailure(String failureMsg, boolean stopOnFailure) {
         if (test != null) {
-            test.log(Status.FAIL, failureMsg);
+            test.log(Status.FAIL, escapeHtml(failureMsg));
         }
         takeScreenShot();
         softAssert.fail(failureMsg);

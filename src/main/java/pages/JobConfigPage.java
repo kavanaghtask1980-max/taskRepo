@@ -159,4 +159,17 @@ public class JobConfigPage {
         engine.waitForPageToLoad();
     }
 
+        public void createFreestyleJobViaJs(String jobName, String description) {
+        engine.log("Creating Freestyle job (JS UTF-8/Emoji): " + jobName);
+        engine.click("dashboard_newItem_css");
+        engine.typeViaJsAndBlur("newItem_nameInput_css", jobName);
+        engine.click("newItem_freestyleCard_xpath");
+        engine.click("newItem_okBtn_id");
+        engine.waitForPageToLoad();
+        engine.type("job_description_name", description);
+        engine.click("job_saveBtn_css");
+        engine.waitForPageToLoad();
+    }
+
+
 }

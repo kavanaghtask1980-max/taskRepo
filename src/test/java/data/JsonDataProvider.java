@@ -2,6 +2,7 @@ package data;
 
 import java.io.FileReader;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,20 +22,24 @@ public class JsonDataProvider {
 
     @DataProvider(name = "seedJobData")
     public static Object[][] getSeedJobData(Method method) {
-    return loadJsonArray("seedJobs.json");
-    }
-    
-    @DataProvider(name = "ciJobData")
-    public static Object[][] getCiJobData(Method method) {
-    return loadJsonArray("ciJobs.json");
+        return loadJsonArray("seedJobs.json");
     }
 
+    @DataProvider(name = "ciJobData")
+    public static Object[][] getCiJobData(Method method) {
+        return loadJsonArray("ciJobs.json");
+    }
+
+    @DataProvider(name = "negativeValidationData")
+    public static Object[][] getNegativeValidationData(Method method) {
+        return loadJsonArray("negative_validation_data.json");
+    }
 
     public static Object[][] loadJsonArray(String fileName) {
         List<Object[]> activeRows = new ArrayList<>();
         JSONParser parser = new JSONParser();
 
-        try (FileReader reader = new FileReader(TEST_DATA_DIR + fileName)) {
+        try (FileReader reader = new FileReader(TEST_DATA_DIR + fileName, StandardCharsets.UTF_8)) {
             JSONArray jsonArray = (JSONArray) parser.parse(reader);
 
             for (Object item : jsonArray) {

@@ -62,6 +62,18 @@ public class ApplicationKeywords extends BaseEngine {
         return newItemPage.isOkButtonEnabled();
     }
 
+    public void enterNewItemNameOnly(String jobName) {
+        newItemPage.enterNameOnly(jobName);
+    }
+
+    public void enterNewItemNameAndSelectFreestyle(String jobName) {
+        newItemPage.enterNameAndSelectFreestyle(jobName);
+    }
+
+    public void enterNewItemNameViaJsAndSelectFreestyle(String jobName) {
+        newItemPage.enterNameViaJsAndSelectFreestyle(jobName);
+    }
+
     public String enterNewItemNameAndGetValidationError(String jobName) {
         return newItemPage.enterNameSelectFreestyleAndGetError(jobName);
     }
@@ -70,6 +82,10 @@ public class ApplicationKeywords extends BaseEngine {
 
     public void createFreestyleJob(String jobName, String description) {
         jobConfigPage.createFreestyleJob(jobName, description);
+    }
+
+    public void createFreestyleJobViaJs(String jobName, String description) {
+        jobConfigPage.createFreestyleJobViaJs(jobName, description);
     }
 
     public void createConfiguredCiJob(
