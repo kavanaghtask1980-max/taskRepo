@@ -24,8 +24,8 @@ public class DashboardPage {
     public void search(String query) {
         engine.log("Searching Jenkins for: " + query);
         engine.getElement("dashboard_searchBtn_id").click();
+        engine.typeViaJsAndBlur("dashboard_searchInput_css", query);
         WebElement searchInput = engine.getElement("dashboard_searchInput_css");
-        searchInput.sendKeys(query);
         engine.wait(1);
         searchInput.sendKeys(Keys.ENTER);
         engine.waitForPageToLoad();
