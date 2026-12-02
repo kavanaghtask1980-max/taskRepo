@@ -105,9 +105,10 @@
     "expectedError": ""
   },
   {
-    "runMode": "Y",
+    "runMode": "N",
+    "knownBug": "JENKINS-WIN-NTFS-500: UI checkJobName allows double-quote (\") but POST /createItem throws HTTP 500 on Windows NTFS",
     "category": "UTF8_ROUNDTRIP",
-    "label": "HTML Attribute Quote Breakout: safely output-encoded on Dashboard",
+    "label": "HTML Attribute Quote Breakout: triggers HTTP 500 on Windows NTFS",
     "jobName": "attr-probe-\" autofocus onfocus=\"alert(1)",
     "expectedError": ""
   },

@@ -6,11 +6,8 @@ import java.util.List;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import base.BaseEngine;
-import config.ConfigManager;
 
 public class DashboardPage {
 
@@ -36,19 +33,16 @@ public class DashboardPage {
 
     public boolean isJobListed(String jobName) {
         engine.driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-        boolean found = !engine.driver.findElements(
-            By.xpath("//tr[@id='job_" + jobName + "']")
-        ).isEmpty();
+        boolean found = !engine.driver.findElements(By.id("job_" + jobName)).isEmpty();
         engine.driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
         return found;
     }
 
     public void openJobContextMenu(String jobName) {
         engine.log("Opening dashboard dropdown menu for job: " + jobName);
-        WebElement jobLink = engine.driver.findElement(By.xpath("//a[@href='job/" + jobName + "/']"));
-        WebElement chevron = engine.driver.findElement(
-            By.xpath("//tr[@id='job_" + jobName + "']//button[contains(@class,'jenkins-menu-dropdown-chevron')]")
-        );
+        WebElement jobRow = engine.driver.findElement(By.id("job_" + jobName));
+        WebElement jobLink = jobRow.findElement(By.cssSelector("a.jenkins-table__link"));
+        WebElement chevron = jobRow.findElement(By.cssSelector("button.jenkins-menu-dropdown-chevron"));
         engine.hover(jobLink);
         chevron.click();
     }
@@ -69,25 +63,4 @@ public class DashboardPage {
             }
         }
     }
-
-        public void openNewItemPage() {
-        engine.driver.get(ConfigManager.getEnv("url") + "view/all/newJob");
-        engine.waitForPageToLoad();
-    }
-
-    public boolean isNewItemOkEnabled() {
-        return engine.driver.findElement(By.id("ok-button")).isEnabled();
-    }
-
-    public String enterNewItemNameAndGetValidationError(String jobName) {
-        WebElement nameInput = engine.driver.findElement(By.id("name"));
-        nameInput.clear();
-        nameInput.sendKeys(jobName);
-        engine.driver.findElement(By.xpath("//span[normalize-space()='Freestyle project']")).click();
-
-        WebElement errorBanner = new WebDriverWait(engine.driver, Duration.ofSeconds(5))
-            .until(ExpectedConditions.visibilityOfElementLocated(By.id("itemname-invalid")));
-        return errorBanner.getText();
-    }
-
 }

@@ -1,6 +1,7 @@
 package api;
 
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -41,6 +42,10 @@ public class JenkinsApiClient {
         this.authHeader = "Basic " + encoded;
     }
 
+    private String encodeUrlSegment(String raw) {
+        return URLEncoder.encode(raw, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
     public List<String> getAllJobNames() {
         List<String> jobNames = new ArrayList<>();
         try {
@@ -71,7 +76,7 @@ public class JenkinsApiClient {
     public int deleteJob(String jobName) {
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + "job/" + jobName + "/doDelete"))
+                    .uri(URI.create(baseUrl + "job/" + encodeUrlSegment(jobName) + "/doDelete"))
                     .header("Authorization", authHeader)
                     .POST(HttpRequest.BodyPublishers.noBody())
                     .build();
@@ -111,8 +116,6 @@ public class JenkinsApiClient {
         return removedCount;
     }
 
-
-
     public int wipeAllJobs() {
         List<String> jobs = getAllJobNames();
         int deletedCount = 0;
@@ -147,7 +150,7 @@ public class JenkinsApiClient {
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + "createItem?name=" + jobName))
+                    .uri(URI.create(baseUrl + "createItem?name=" + encodeUrlSegment(jobName)))
                     .header("Authorization", authHeader)
                     .header("Content-Type", "application/xml")
                     .POST(HttpRequest.BodyPublishers.ofString(configXml))
