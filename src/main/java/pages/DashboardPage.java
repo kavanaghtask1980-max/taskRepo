@@ -47,6 +47,7 @@ public class DashboardPage {
         chevron.click();
     }
 
+
     public void selectContextMenuOption(String menuOption) {
         WebElement menu = engine.getElement("dashboard_contextMenu_css");
         List<WebElement> items = menu.findElements(By.className("jenkins-dropdown__item"));
