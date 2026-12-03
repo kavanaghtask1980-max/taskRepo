@@ -53,7 +53,7 @@ jobs:
           mvn clean test-compile
           docker compose config
 
-      - name: Boot Docker Selenium Grid + 3-Browser Video Recorders (Least-Privilege Volume)
+      - name: Boot Docker Selenium Grid + 3-Browser Video Recorders
         run: |
           source .env
           mkdir -p videos
@@ -118,7 +118,6 @@ jobs:
           else
             mvn test -P"$SELECTED_SUITE" $COMMON_FLAGS
           fi
-
 
       - name: Stop All 3 Video Containers to Finalize MP4 Headers
         if: always()

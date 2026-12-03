@@ -19,7 +19,7 @@ public class ConcurrencyAndSessionTests extends BaseTest {
             baseUrl += "/";
         }
 
-         app.log("[Concurrency] Creating target job via API: " + targetJob);
+        app.log("[Concurrency] Creating target job via API: " + targetJob);
         int createStatus = api.createFreestyleJobViaApi(targetJob, "Target job for concurrent deletion test");
         Assert.assertEquals(createStatus, 200, "Expected API job setup to return HTTP 200");
 
