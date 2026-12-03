@@ -1,9 +1,12 @@
 package reports;
 
 import java.io.File;
+
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.reporter.ExtentSparkReporter;
 import com.aventstack.extentreports.reporter.configuration.Theme;
+
+import config.ConfigManager;
 
 public class ExtentManager {
 
@@ -16,7 +19,16 @@ public class ExtentManager {
 
             String latestFolderPath = System.getProperty("user.dir") + "/reports/latest";
             screenshotFolderPath = latestFolderPath + "/screenshots";
-            new File(screenshotFolderPath).mkdirs();
+            File screenshotDir = new File(screenshotFolderPath);
+            if (screenshotDir.exists()) {
+                File[] staleFiles = screenshotDir.listFiles();
+                if (staleFiles != null) {
+                    for (File f : staleFiles) {
+                        f.delete();
+                    }
+                }
+            }
+            screenshotDir.mkdirs();
 
             ExtentSparkReporter sparkReporter = new ExtentSparkReporter(latestFolderPath + "/Index.html");
             sparkReporter.config().setReportName("Jenkins Automation Suite");
@@ -25,6 +37,10 @@ public class ExtentManager {
             sparkReporter.config().setEncoding("utf-8");
 
             reports.attachReporter(sparkReporter);
+            reports.setSystemInfo("Active Environment", ConfigManager.getActiveEnv().toUpperCase());
+            reports.setSystemInfo("Target URL", ConfigManager.getEnv("url"));
+            reports.setSystemInfo("Grid Execution", ConfigManager.getEnv("grid_run"));
+            reports.setSystemInfo("OS / Java", System.getProperty("os.name") + " / Java " + System.getProperty("java.version"));
         }
 
         return reports;

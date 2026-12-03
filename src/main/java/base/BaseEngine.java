@@ -234,9 +234,7 @@ public class BaseEngine {
         try {
             FileUtils.copyFile(srcFile, new File(ExtentManager.screenshotFolderPath + "/" + screenshotFile));
             if (test != null) {
-                test.log(Status.INFO, "Screenshot -> " + test.addScreenCaptureFromPath(
-                    ExtentManager.screenshotFolderPath + "/" + screenshotFile
-                ));
+                test.log(Status.INFO, "Screenshot -> " + test.addScreenCaptureFromPath("screenshots/" + screenshotFile));
             }
         } catch (IOException e) {
             e.printStackTrace();

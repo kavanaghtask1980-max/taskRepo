@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="Master Full E2E Execution Pyramid" verbose="1">
+    <suite-files>
+        <suite-file path="smokeSuite.xml" />
+        <suite-file path="sanitySuite.xml" />
+        <suite-file path="regressionSuite.xml" />
+    </suite-files>
+</suite>
