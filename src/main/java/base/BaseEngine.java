@@ -120,9 +120,15 @@ public class BaseEngine {
     }
 
     public void waitForPageToLoad() {
+        try {
+            Thread.sleep(300L);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
         for (int i = 0; i < 10; i++) {
             String state = (String) js.executeScript("return document.readyState;");
-            if ("complete".equals(state)) {
+            String title = driver.getTitle();
+            if ("complete".equals(state) && title != null && !title.isBlank()) {
                 log("document.readyState => " + state);
                 return;
             }
@@ -174,7 +180,6 @@ public class BaseEngine {
                 .withTags(List.of("wcag2a", "wcag2aa", "wcag21a", "wcag21aa"));
 
         if (!strictMode) {
-            // Suppress known baseline defects in third-party Jenkins UI across Blink & Gecko engines
             builder.disableRules(List.of(
                     "aria-allowed-attr",
                     "aria-prohibited-attr",
