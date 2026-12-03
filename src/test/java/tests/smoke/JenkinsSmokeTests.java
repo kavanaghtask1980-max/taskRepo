@@ -1,32 +1,25 @@
 package tests.smoke;
 
-import org.testng.Assert;
-import org.testng.ITestContext;
+import org.json.simple.JSONObject;
 import org.testng.annotations.Test;
 
-import api.JenkinsApiClient;
 import base.BaseTest;
+import data.JsonDataProvider;
 
 public class JenkinsSmokeTests extends BaseTest {
 
-    @Test(groups = {"smoke"}, description = "[JEN-SMK-001] Verify Jenkins REST API health and baseline seeded state")
-    public void verifyApiReadinessAndSeededJobs(ITestContext context) {
-        JenkinsApiClient api = new JenkinsApiClient();
-        Assert.assertTrue(
-            api.getAllJobNames().contains("seed-smoke-freestyle"),
-            "Expected baseline seeded job 'seed-smoke-freestyle' to exist via REST API"
-        );
+    @Test(priority = 1, dataProvider = "seedJobData", dataProviderClass = JsonDataProvider.class,
+          groups = {"smoke"},
+          description = "[JEN-SMK-001] Verify Jenkins REST API health and baseline seeded jobs")
+    public void verifyApiReadinessAndSeededJobs(JSONObject seedData) {
+        app.verify().jobExistsViaApi((String) seedData.get("jobName"));
     }
 
-    @Test(groups = {"smoke"}, description = "[JEN-SMK-002] Verify authenticated Jenkins dashboard loads with core navigation")
-    public void verifyDashboardAndPrimaryNavigation(ITestContext context) {
-        Assert.assertTrue(
-            app.getPageTitle().contains("Dashboard"),
-            "Expected authenticated page title to contain 'Dashboard', got: " + app.getPageTitle()
-        );
-        Assert.assertTrue(
-            app.isMenuLinkDisplayed("dashboard_newItem_css"),
-            "Expected 'New Item' navigation link to be visible on dashboard"
-        );
+    @Test(priority = 2, groups = {"smoke"},
+          description = "[JEN-SMK-002] Verify authenticated Jenkins dashboard loads with core navigation")
+    public void verifyDashboardAndPrimaryNavigation() {
+        app.verify().titleContains("Dashboard");
+        app.verify().menuLinkVisible("dashboard_newItem_css", "New Item");
+        app.verify().menuLinkVisible("dashboard_manageJenkins_css", "Manage Jenkins");
     }
 }

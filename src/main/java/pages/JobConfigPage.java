@@ -16,9 +16,18 @@ public class JobConfigPage {
         this.engine = engine;
     }
 
+    private void openNewItemView() {
+        String baseUrl = ConfigManager.getEnv("url");
+        if (!baseUrl.endsWith("/")) {
+            baseUrl += "/";
+        }
+        engine.driver.get(baseUrl + "view/all/newJob");
+        engine.waitForPageToLoad();
+    }
+
     public void createFreestyleJob(String jobName, String description) {
         engine.log("Creating Freestyle job: " + jobName);
-        engine.getElement("dashboard_newItem_css").click();
+        openNewItemView();
         engine.getElement("newItem_nameInput_css").sendKeys(jobName);
         engine.getElement("newItem_freestyleCard_xpath").click();
         engine.getElement("newItem_okBtn_id").click();
@@ -58,7 +67,6 @@ public class JobConfigPage {
             String href = buildLinks.get(i).getAttribute("href");
             WebElement button = buildButtons.get(i);
             engine.hover(button);
-            
 
             if (href != null && href.contains(buildNumber)) {
                 engine.jsClick(button);
@@ -69,7 +77,7 @@ public class JobConfigPage {
         }
     }
 
-        public void createConfiguredCiJob(
+    public void createConfiguredCiJob(
             String jobName,
             String description,
             String gitUrl,
@@ -80,7 +88,7 @@ public class JobConfigPage {
             String artifactPattern) {
 
         engine.log("Creating fully configured CI Freestyle job: " + jobName);
-        engine.getElement("dashboard_newItem_css").click();
+        openNewItemView();
         engine.getElement("newItem_nameInput_css").sendKeys(jobName);
         engine.getElement("newItem_freestyleCard_xpath").click();
         engine.getElement("newItem_okBtn_id").click();
@@ -91,24 +99,24 @@ public class JobConfigPage {
         descBox.clear();
         descBox.sendKeys(description);
 
-             // 2. Source Code Management -> Git
-     WebElement gitRadio = engine.driver.findElement(By.xpath("//label[normalize-space()='Git']"));
-     engine.jsClick(gitRadio);
-     engine.wait(1);
+        // 2. Source Code Management -> Git
+        WebElement gitRadio = engine.driver.findElement(By.xpath("//label[normalize-space()='Git']"));
+        engine.jsClick(gitRadio);
+        engine.wait(1);
 
-     WebElement repoInput = engine.driver.findElements(By.name("_.url")).stream()
-         .filter(WebElement::isDisplayed)
-         .findFirst()
-         .orElseThrow(() -> new RuntimeException("Visible Git Repository URL input not found"));
-     repoInput.clear();
-     repoInput.sendKeys(gitUrl);
+        WebElement repoInput = engine.driver.findElements(By.name("_.url")).stream()
+                .filter(WebElement::isDisplayed)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Visible Git Repository URL input not found"));
+        repoInput.clear();
+        repoInput.sendKeys(gitUrl);
 
-     WebElement branchInput = engine.driver.findElements(By.name("_.name")).stream()
-         .filter(WebElement::isDisplayed)
-         .findFirst()
-         .orElseThrow(() -> new RuntimeException("Visible Git Branch Specifier input not found"));
-     branchInput.clear();
-     branchInput.sendKeys(branch);
+        WebElement branchInput = engine.driver.findElements(By.name("_.name")).stream()
+                .filter(WebElement::isDisplayed)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Visible Git Branch Specifier input not found"));
+        branchInput.clear();
+        branchInput.sendKeys(branch);
 
         // 3. Build Triggers -> Poll SCM
         WebElement pollCheckbox = engine.driver.findElement(By.xpath("//label[normalize-space()='Poll SCM']"));
@@ -119,11 +127,11 @@ public class JobConfigPage {
 
         // 4. Build Steps -> Invoke top-level Maven targets
         WebElement addBuildStepBtn = engine.driver.findElement(
-            By.xpath("//button[contains(normalize-space(),'Add build step')]")
+                By.xpath("//button[contains(normalize-space(),'Add build step')]")
         );
         engine.jsClick(addBuildStepBtn);
         WebElement mavenOption = engine.driver.findElement(
-            By.xpath("//button[contains(normalize-space(),'Invoke top-level Maven targets')]")
+                By.xpath("//button[contains(normalize-space(),'Invoke top-level Maven targets')]")
         );
         engine.jsClick(mavenOption);
 
@@ -132,7 +140,7 @@ public class JobConfigPage {
         goalsInput.sendKeys(mavenGoals);
 
         WebElement advancedBtn = engine.driver.findElement(
-            By.xpath("//div[contains(@descriptorid,'Maven')]//button[contains(normalize-space(),'Advanced')]")
+                By.xpath("//div[contains(@descriptorid,'Maven')]//button[contains(normalize-space(),'Advanced')]")
         );
         engine.jsClick(advancedBtn);
 
@@ -142,11 +150,11 @@ public class JobConfigPage {
 
         // 5. Post-build Actions -> Archive the artifacts
         WebElement addPostBuildBtn = engine.driver.findElement(
-            By.xpath("//button[contains(normalize-space(),'Add post-build action')]")
+                By.xpath("//button[contains(normalize-space(),'Add post-build action')]")
         );
         engine.jsClick(addPostBuildBtn);
         WebElement archiveOption = engine.driver.findElement(
-            By.xpath("//button[contains(normalize-space(),'Archive the artifacts')]")
+                By.xpath("//button[contains(normalize-space(),'Archive the artifacts')]")
         );
         engine.jsClick(archiveOption);
 
@@ -159,9 +167,9 @@ public class JobConfigPage {
         engine.waitForPageToLoad();
     }
 
-        public void createFreestyleJobViaJs(String jobName, String description) {
+    public void createFreestyleJobViaJs(String jobName, String description) {
         engine.log("Creating Freestyle job (JS UTF-8/Emoji): " + jobName);
-        engine.click("dashboard_newItem_css");
+        openNewItemView();
         engine.typeViaJsAndBlur("newItem_nameInput_css", jobName);
         engine.click("newItem_freestyleCard_xpath");
         engine.click("newItem_okBtn_id");
@@ -170,6 +178,4 @@ public class JobConfigPage {
         engine.click("job_saveBtn_css");
         engine.waitForPageToLoad();
     }
-
-
 }

@@ -94,7 +94,7 @@
     "runMode": "Y",
     "category": "INVALID_CHAR",
     "label": "Duplicate seeded job conflict",
-    "jobName": "seed-smoke-freestyle",
+    "jobName": "auth-service-pr-validation",
     "expectedError": "already exists"
   },
   {
@@ -155,3 +155,4 @@
     "expectedError": ""
   }
 ]
+

@@ -9,61 +9,73 @@ import data.JsonDataProvider;
 
 public class NegativeValidationTests extends BaseTest {
 
-    @Test(dataProvider = "negativeValidationData", dataProviderClass = JsonDataProvider.class,
-          groups = {"negative"},
-          description = "Unified JSON data-driven matrix: boundary, state, XSS, traversal, 4-byte emojis, and global UTF-8 round-trips")
+    @Test(
+        dataProvider = "negativeValidationData",
+        dataProviderClass = JsonDataProvider.class,
+        groups = {"sanity", "negative"},
+        description = "[JEN-NEG-001] Data-driven negative validation, XSS/SQLi neutralization, emoji, and multi-byte UTF-8 matrix"
+    )
     public void verifyDataDrivenNegativeAndUtf8Matrix(JSONObject data) {
         String category = (String) data.get("category");
         String label = (String) data.get("label");
         String jobName = (String) data.get("jobName");
         String expectedError = (String) data.get("expectedError");
 
-        switch (category.toUpperCase()) {
+        switch (category) {
             case "BOUNDARY_DISABLED" -> {
-                app.log("Boundary dataset [" + label + "] => '" + jobName + "'");
+                app.log("[Negative] Boundary dataset [" + label + "] => '" + jobName + "'");
                 app.openNewItemPage();
-                if (!jobName.isEmpty()) {
-                    app.enterNewItemNameAndSelectFreestyle(jobName);
-                }
-                Assert.assertFalse(app.isNewItemOkEnabled(),
-                        "Expected OK button to stay disabled for [" + label + "]");
+                app.enterNewItemNameAndSelectFreestyle(jobName);
+                Assert.assertFalse(
+                        app.isNewItemOkEnabled(),
+                        "Expected OK button to remain disabled for boundary input [" + label + "]"
+                );
             }
             case "STATE_NO_TYPE" -> {
-                app.log("State transition dataset [" + label + "] => '" + jobName + "'");
+                app.log("[Negative] State transition dataset [" + label + "] => '" + jobName + "'");
                 app.openNewItemPage();
                 app.enterNewItemNameOnly(jobName);
-                Assert.assertFalse(app.isNewItemOkEnabled(),
-                        "Expected OK button to remain disabled until a project type is selected");
+                Assert.assertFalse(
+                        app.isNewItemOkEnabled(),
+                        "Expected OK button to remain disabled when no project type is selected"
+                );
             }
             case "INVALID_CHAR" -> {
-                app.log("Negative security/character dataset [" + label + "] => '" + jobName + "'");
+                app.log("[Negative] Security/character dataset [" + label + "] => '" + jobName + "'");
                 app.openNewItemPage();
                 String actualError = app.enterNewItemNameAndGetValidationError(jobName);
                 Assert.assertTrue(
                         actualError.contains(expectedError),
-                        "Expected validation message containing '" + expectedError + "' for [" + label + "], got: " + actualError
+                        "Expected validation error '" + expectedError + "' for [" + label + "], got: " + actualError
+                );
+                Assert.assertFalse(
+                        app.isNewItemOkEnabled(),
+                        "Expected OK button to be disabled for invalid input [" + label + "]"
                 );
             }
-            case "EMOJI_ROUNDTRIP", "UTF8_ROUNDTRIP" -> {
-                app.log("Multi-byte UTF-8 round-trip [" + label + "] => '" + jobName + "'");
-                app.navigate("url");
-
-                if ("EMOJI_ROUNDTRIP".equalsIgnoreCase(category)) {
-                    app.createFreestyleJobViaJs(jobName, "Automated 4-byte Emoji round-trip verification: " + label);
-                } else {
-                    app.createFreestyleJob(jobName, "Automated UTF-8 round-trip verification: " + label);
-                }
+            case "EMOJI_ROUNDTRIP" -> {
+                app.log("[Negative] 4-byte UTF-8 Emoji round-trip [" + label + "] => '" + jobName + "'");
+                app.createFreestyleJobViaJs(jobName, "Automated 4-byte emoji UTF-8 round-trip verification");
+                app.verify().titleContains(jobName);
+                app.verify().jobExistsViaApi(jobName);
 
                 app.navigate("url");
-                Assert.assertTrue(
-                        app.isJobListedOnDashboard(jobName),
-                        "Expected multi-byte job [" + jobName + "] (" + label + ") to render on Dashboard without corruption"
-                );
-
                 app.searchJenkins(jobName);
                 app.deleteCurrentJob();
+                app.verify().jobDoesNotExistViaApi(jobName);
             }
-            default -> throw new IllegalArgumentException("Unknown category in negative_validation_data.json: " + category);
+            case "UTF8_ROUNDTRIP" -> {
+                app.log("[Negative] Multi-byte UTF-8 round-trip [" + label + "] => '" + jobName + "'");
+                app.createFreestyleJob(jobName, "Automated multi-byte UTF-8 round-trip verification");
+                app.verify().titleContains(jobName);
+                app.verify().jobExistsViaApi(jobName);
+
+                app.navigate("url");
+                app.searchJenkins(jobName);
+                app.deleteCurrentJob();
+                app.verify().jobDoesNotExistViaApi(jobName);
+            }
+            default -> Assert.fail("Unknown negative validation category in JSON: " + category);
         }
     }
 }

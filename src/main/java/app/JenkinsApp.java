@@ -1,4 +1,4 @@
-package keywords;
+package app;
 
 import base.BaseEngine;
 import pages.DashboardPage;
@@ -6,18 +6,38 @@ import pages.JobConfigPage;
 import pages.LoginPage;
 import pages.NewItemPage;
 
-public class ApplicationKeywords extends BaseEngine {
+public class JenkinsApp extends BaseEngine {
 
     private final LoginPage loginPage;
     private final DashboardPage dashboardPage;
     private final NewItemPage newItemPage;
     private final JobConfigPage jobConfigPage;
+    private final ApiActions apiActions;
+    private final AppAssertions appAssertions;
+    private final AccessibilityAuditor accessibilityAuditor;
 
-    public ApplicationKeywords() {
+    public JenkinsApp() {
         this.loginPage = new LoginPage(this);
         this.dashboardPage = new DashboardPage(this);
         this.newItemPage = new NewItemPage(this);
         this.jobConfigPage = new JobConfigPage(this);
+        this.apiActions = new ApiActions(this);
+        this.appAssertions = new AppAssertions(this, dashboardPage, apiActions);
+        this.accessibilityAuditor = new AccessibilityAuditor(this);
+    }
+
+    // --- Sub-Domain Delegates (SRP) ---
+
+    public ApiActions api() {
+        return apiActions;
+    }
+
+    public AppAssertions verify() {
+        return appAssertions;
+    }
+
+    public AccessibilityAuditor audit() {
+        return accessibilityAuditor;
     }
 
     // --- Navigation & Authentication (LoginPage) ---

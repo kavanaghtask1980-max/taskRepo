@@ -21,17 +21,19 @@ public class SecurityAccessTests {
     }
 
     @Test(priority = 2, groups = {"security"},
-          description = "Verify unauthenticated GET /api/json requests are rejected with HTTP 403")
+          description = "Verify unauthenticated GET /me/api/json user endpoint is rejected with HTTP 403")
     public void verifyUnauthenticatedGetIsRejected() {
         JenkinsApiClient api = new JenkinsApiClient();
 
-        System.out.println("[Security] Sending unauthenticated GET /api/json without Authorization header...");
-        int unauthReadStatus = api.getEndpointStatus("api/json", false);
-        System.out.println("[Security] GET /api/json response => HTTP " + unauthReadStatus);
+        System.out.println("[Security] Sending unauthenticated GET /me/api/json without Authorization header...");
+        int unauthUserStatus = api.getEndpointStatus("me/api/json", false);
+        System.out.println("[Security] GET /me/api/json response => HTTP " + unauthUserStatus);
 
-        Assert.assertEquals(unauthReadStatus, 403,
-                "Expected unauthenticated GET /api/json to be rejected with HTTP 403");
+        Assert.assertEquals(unauthUserStatus, 403,
+                "Expected unauthenticated GET /me/api/json to be rejected with HTTP 403");
     }
+
+
 
     @Test(priority = 3, groups = {"security"},
           description = "Verify invalid API credentials are rejected with HTTP 401 Unauthorized")

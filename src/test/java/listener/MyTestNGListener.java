@@ -11,7 +11,7 @@ import org.testng.annotations.ITestAnnotation;
 import com.aventstack.extentreports.ExtentTest;
 import com.aventstack.extentreports.Status;
 
-import keywords.ApplicationKeywords;
+import app.JenkinsApp;
 
 public class MyTestNGListener implements ITestListener, IAnnotationTransformer {
 
@@ -30,7 +30,7 @@ public class MyTestNGListener implements ITestListener, IAnnotationTransformer {
         System.out.println(errorMsg);
 
         ExtentTest test = (ExtentTest) result.getTestContext().getAttribute("test");
-        ApplicationKeywords app = (ApplicationKeywords) result.getTestContext().getAttribute("app");
+        JenkinsApp app = (JenkinsApp) result.getTestContext().getAttribute("app");
 
         if (app != null && app.driver != null) {
             try {

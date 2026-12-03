@@ -1,0 +1,37 @@
+package app;
+
+import java.util.List;
+
+import api.JenkinsApiClient;
+import base.BaseEngine;
+
+public class ApiActions {
+
+    private final BaseEngine engine;
+    private final JenkinsApiClient apiClient;
+
+    public ApiActions(BaseEngine engine) {
+        this.engine = engine;
+        this.apiClient = new JenkinsApiClient();
+    }
+
+    public List<String> getJobNames() {
+        return apiClient.getAllJobNames();
+    }
+
+    public int createFreestyleJob(String jobName, String description) {
+        engine.log("[API] Creating Freestyle job: " + jobName);
+        return apiClient.createFreestyleJobViaApi(jobName, description);
+    }
+
+    public int deleteJob(String jobName) {
+        engine.log("[API] Deleting job: " + jobName);
+        return apiClient.deleteJob(jobName);
+    }
+
+    public int wipeAllJobs() {
+        engine.log("[API] Resetting Jenkins to vanilla state (wiping all jobs)...");
+        return apiClient.wipeAllJobs();
+    }
+
+}

@@ -16,9 +16,9 @@ import com.aventstack.extentreports.ExtentTest;
 import com.aventstack.extentreports.Status;
 
 import api.JenkinsApiClient;
+import app.JenkinsApp;
 import config.ConfigManager;
 import data.JsonDataProvider;
-import keywords.ApplicationKeywords;
 import listener.MyTestNGListener;
 import reports.ExtentManager;
 
@@ -27,7 +27,7 @@ public class BaseTest {
 
     private static final String DEFAULT_PROTECTED_JOBS = "Jenkins-CI-Automation-Runner,Jenkins-Declarative-Pipe";
 
-    public ApplicationKeywords app;
+    public JenkinsApp app;
     public ExtentReports rep;
     public ExtentTest test;
 
@@ -54,7 +54,7 @@ public class BaseTest {
     public void beforeTest(@Optional("") String xmlBrowser, ITestContext context) {
         String targetBrowser = resolveTargetBrowser(xmlBrowser);
 
-        app = new ApplicationKeywords();
+        app = new JenkinsApp();
         rep = ExtentManager.getReports();
         test = rep.createTest(context.getCurrentXmlTest().getName() + " [" + targetBrowser + "]");
         app.setReport(test);
@@ -70,7 +70,7 @@ public class BaseTest {
     @BeforeMethod(alwaysRun = true)
     public void beforeMethod(ITestContext context) {
         test = (ExtentTest) context.getAttribute("test");
-        app = (ApplicationKeywords) context.getAttribute("app");
+        app = (JenkinsApp) context.getAttribute("app");
         rep = (ExtentReports) context.getAttribute("report");
         test.log(Status.INFO, "Starting test method");
 
@@ -82,7 +82,7 @@ public class BaseTest {
 
     @AfterTest(alwaysRun = true)
     public void tearDownTest(ITestContext context) {
-        app = (ApplicationKeywords) context.getAttribute("app");
+        app = (JenkinsApp) context.getAttribute("app");
         if (app != null) {
             app.quit();
         }

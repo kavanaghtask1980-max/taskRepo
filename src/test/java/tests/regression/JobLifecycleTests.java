@@ -1,8 +1,6 @@
 package tests.regression;
 
 import org.json.simple.JSONObject;
-import org.testng.Assert;
-import org.testng.ITestContext;
 import org.testng.annotations.Test;
 
 import base.BaseTest;
@@ -11,29 +9,26 @@ import data.JsonDataProvider;
 public class JobLifecycleTests extends BaseTest {
 
     @Test(
+        priority = 1,
         groups = {"regression"},
         dataProvider = "jenkinsJobData",
         dataProviderClass = JsonDataProvider.class,
-        description = "Data-driven E2E Freestyle job creation, verification, and deletion"
+        description = "[JEN-REG-001] Data-driven E2E Freestyle job creation, verification, and deletion"
     )
-    public void verifyFreestyleJobLifecycle(JSONObject data, ITestContext context) {
+    public void verifyFreestyleJobLifecycle(JSONObject data) {
         String testName = (String) data.get("testName");
         String jobPrefix = (String) data.get("jobPrefix");
         String description = (String) data.get("description");
         String dynamicJobName = jobPrefix + "-" + System.currentTimeMillis();
 
-        app.log("Executing dataset [" + testName + "] -> Job: " + dynamicJobName);
+        app.log("[Regression] Executing dataset [" + testName + "] -> Job: " + dynamicJobName);
 
         app.createFreestyleJob(dynamicJobName, description);
-        Assert.assertTrue(
-            app.getPageTitle().contains(dynamicJobName),
-            "Expected job page title to contain: " + dynamicJobName
-        );
+        app.verify().titleContains(dynamicJobName);
+        app.verify().jobExistsViaApi(dynamicJobName);
 
         app.deleteCurrentJob();
-        Assert.assertFalse(
-            app.isJobListedOnDashboard(dynamicJobName),
-            "Expected deleted job '" + dynamicJobName + "' to be removed from dashboard"
-        );
+        app.verify().jobNotListedOnDashboard(dynamicJobName);
+        app.verify().jobDoesNotExistViaApi(dynamicJobName);
     }
 }

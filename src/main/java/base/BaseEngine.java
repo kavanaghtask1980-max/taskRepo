@@ -4,7 +4,6 @@ import java.io.File;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.Date;
-import java.util.List;
 
 import org.apache.commons.io.FileUtils;
 import org.openqa.selenium.By;
@@ -23,9 +22,6 @@ import org.testng.asserts.SoftAssert;
 
 import com.aventstack.extentreports.ExtentTest;
 import com.aventstack.extentreports.Status;
-import com.deque.html.axecore.results.Results;
-import com.deque.html.axecore.results.Rule;
-import com.deque.html.axecore.selenium.AxeBuilder;
 
 import config.ConfigManager;
 import driver.DriverFactory;
@@ -129,7 +125,7 @@ public class BaseEngine {
         wait.until(d -> {
             boolean domComplete = "complete".equals(js.executeScript("return document.readyState"));
             boolean ajaxIdle = Boolean.TRUE.equals(
-                        js.executeScript("return (typeof jQuery === 'undefined') || (jQuery.active === 0);")
+                    js.executeScript("return (typeof jQuery === 'undefined') || (jQuery.active === 0);")
             );
             String title = d.getTitle();
             return domComplete && ajaxIdle && title != null && !title.isBlank();
@@ -137,7 +133,6 @@ public class BaseEngine {
 
         log("document.readyState => complete (DOM & AJAX idle)");
     }
-
 
     public void wait(int seconds) {
         try {
@@ -172,48 +167,6 @@ public class BaseEngine {
         boolean present = !driver.findElements(getLocator(locatorKey)).isEmpty();
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
         return present;
-    }
-
-    // --- Automated WCAG 2.1 AA Accessibility Audit (Deque Axe-Core) ---
-
-    public void runAccessibilityAudit(String pageLabel) {
-        boolean strictMode = "Y".equalsIgnoreCase(System.getProperty("strictA11y", "N"));
-
-        AxeBuilder builder = new AxeBuilder()
-                .withTags(List.of("wcag2a", "wcag2aa", "wcag21a", "wcag21aa"));
-
-        if (!strictMode) {
-            builder.disableRules(List.of(
-                    "aria-allowed-attr",
-                    "aria-prohibited-attr",
-                    "button-name",
-                    "html-has-lang",
-                    "link-name"
-            ));
-        }
-
-        Results results = builder.analyze(driver);
-
-        List<Rule> blockingViolations = results.getViolations().stream()
-                .filter(v -> "critical".equalsIgnoreCase(v.getImpact()) || "serious".equalsIgnoreCase(v.getImpact()))
-                .toList();
-
-        log("Axe WCAG 2.1 AA Audit [" + pageLabel + "] (strict=" + strictMode + ") -> New Critical/Serious violations: "
-                + blockingViolations.size() + " | Total advisories: " + results.getViolations().size());
-
-        for (Rule violation : blockingViolations) {
-            String msg = "WCAG [" + violation.getImpact().toUpperCase() + "] " + violation.getId()
-                    + ": " + violation.getDescription() + " (" + violation.getNodes().size() + " elements)";
-            if (test != null) {
-                test.log(Status.WARNING, escapeHtml(msg));
-            }
-            System.out.println(msg);
-        }
-
-        if (!blockingViolations.isEmpty()) {
-            reportFailure("Accessibility audit failed on [" + pageLabel + "] with "
-                    + blockingViolations.size() + " critical/serious WCAG 2.1 AA violation(s).", false);
-        }
     }
 
     // --- HTML-Safe Reporting & Portable Screenshots ---
