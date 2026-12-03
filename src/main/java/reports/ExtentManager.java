@@ -10,10 +10,10 @@ import config.ConfigManager;
 
 public class ExtentManager {
 
-    static ExtentReports reports;
+    private static ExtentReports reports;
     public static String screenshotFolderPath;
 
-    public static ExtentReports getReports() {
+    public static synchronized ExtentReports getReports() {
         if (reports == null) {
             reports = new ExtentReports();
 

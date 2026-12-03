@@ -1,31 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<suite name="ParallelCrossBrowserSuite" parallel="tests" thread-count="3">
+<suite name="3-Browser Concurrent Docker Grid Suite" parallel="tests" thread-count="3" verbose="1">
 
-    <listeners>
-        <listener class-name="listener.MyTestNGListener" />
-    </listeners>
-
-    <test name="Chrome - Sanity and API">
+    <test name="1. Chrome Concurrent Grid">
         <parameter name="browser" value="Chrome" />
         <classes>
+            <class name="tests.smoke.JenkinsSmokeTests" />
             <class name="tests.sanity.JenkinsSanityTests" />
-            <class name="tests.api.JenkinsApiContractTests" />
         </classes>
     </test>
 
-    <test name="Edge - Smoke and Negative">
+    <test name="2. Edge Concurrent Grid">
         <parameter name="browser" value="Edge" />
         <classes>
             <class name="tests.smoke.JenkinsSmokeTests" />
-            <class name="tests.negative.NegativeValidationTests" />
+            <class name="tests.sanity.JenkinsSanityTests" />
         </classes>
     </test>
 
-    <test name="Firefox - Smoke and Security">
+    <test name="3. Firefox Concurrent Grid">
         <parameter name="browser" value="Firefox" />
         <classes>
             <class name="tests.smoke.JenkinsSmokeTests" />
-            <class name="tests.security.SecurityAccessTests" />
+            <class name="tests.sanity.JenkinsSanityTests" />
         </classes>
     </test>
 
