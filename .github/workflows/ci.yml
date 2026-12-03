@@ -112,10 +112,13 @@ jobs:
 
           if [ "$SELECTED_SUITE" = "all" ]; then
             mvn test $COMMON_FLAGS
+            mkdir -p reports/full-e2e && cp -r reports/latest/* reports/full-e2e/
             mvn test -Pparallel-grid $COMMON_FLAGS
+            mkdir -p reports/parallel-grid && cp -r reports/latest/* reports/parallel-grid/
           else
             mvn test -P"$SELECTED_SUITE" $COMMON_FLAGS
           fi
+
 
       - name: Stop All 3 Video Containers to Finalize MP4 Headers
         if: always()
