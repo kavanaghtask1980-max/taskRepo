@@ -148,18 +148,22 @@ public class JenkinsApiClient {
                 </project>
                 """.formatted(description);
 
+        return postRawXmlStatus("createItem?name=" + encodeUrlSegment(jobName), configXml);
+    }
+
+    public int postRawXmlStatus(String relativePath, String rawXml) {
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + "createItem?name=" + encodeUrlSegment(jobName)))
+                    .uri(URI.create(baseUrl + relativePath))
                     .header("Authorization", authHeader)
                     .header("Content-Type", "application/xml")
-                    .POST(HttpRequest.BodyPublishers.ofString(configXml))
+                    .POST(HttpRequest.BodyPublishers.ofString(rawXml))
                     .build();
 
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             return response.statusCode();
         } catch (Exception e) {
-            throw new RuntimeException("Failed to create Jenkins job via REST API: " + jobName, e);
+            throw new RuntimeException("Failed authenticated XML POST to: " + relativePath, e);
         }
     }
 
@@ -174,6 +178,20 @@ public class JenkinsApiClient {
             return client.send(builder.build(), HttpResponse.BodyHandlers.ofString()).statusCode();
         } catch (Exception e) {
             throw new RuntimeException("Failed GET request to: " + relativePath, e);
+        }
+    }
+
+    public int getWithInvalidTokenStatus(String relativePath) {
+        String bogusAuth = "Basic " + Base64.getEncoder().encodeToString("invalid-user:forged-token-00000".getBytes(StandardCharsets.UTF_8));
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + relativePath))
+                    .header("Authorization", bogusAuth)
+                    .GET()
+                    .build();
+            return client.send(request, HttpResponse.BodyHandlers.ofString()).statusCode();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed invalid-token GET request to: " + relativePath, e);
         }
     }
 
