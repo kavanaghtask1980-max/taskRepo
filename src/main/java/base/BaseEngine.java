@@ -125,16 +125,19 @@ public class BaseEngine {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        for (int i = 0; i < 10; i++) {
-            String state = (String) js.executeScript("return document.readyState;");
-            String title = driver.getTitle();
-            if ("complete".equals(state) && title != null && !title.isBlank()) {
-                log("document.readyState => " + state);
-                return;
-            }
-            wait(1);
-        }
+
+        wait.until(d -> {
+            boolean domComplete = "complete".equals(js.executeScript("return document.readyState"));
+            boolean ajaxIdle = Boolean.TRUE.equals(
+                    js.executeScript("return (typeof jQuery === 'undefined') || (jQuery.active === 0);")
+            );
+            String title = d.getTitle();
+            return domComplete && ajaxIdle && title != null && !title.isBlank();
+        });
+
+        log("document.readyState => complete (DOM & AJAX idle)");
     }
+
 
     public void wait(int seconds) {
         try {
