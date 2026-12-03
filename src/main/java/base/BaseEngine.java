@@ -174,7 +174,9 @@ public class BaseEngine {
                 .withTags(List.of("wcag2a", "wcag2aa", "wcag21a", "wcag21aa"));
 
         if (!strictMode) {
+            // Suppress known baseline defects in third-party Jenkins UI across Blink & Gecko engines
             builder.disableRules(List.of(
+                    "aria-allowed-attr",
                     "aria-prohibited-attr",
                     "button-name",
                     "html-has-lang",
@@ -206,7 +208,7 @@ public class BaseEngine {
         }
     }
 
-    // --- HTML-Safe Reporting & Screenshots ---
+    // --- HTML-Safe Reporting & Portable Screenshots ---
 
     private String escapeHtml(String raw) {
         if (raw == null) return "";

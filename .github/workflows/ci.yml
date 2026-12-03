@@ -53,7 +53,7 @@ jobs:
           mvn clean test-compile
           docker compose config
 
-      - name: Boot Docker Selenium Grid + Video Recorder (Least-Privilege Volume)
+      - name: Boot Docker Selenium Grid + 3-Browser Video Recorders (Least-Privilege Volume)
         run: |
           source .env
           mkdir -p videos
@@ -111,21 +111,19 @@ jobs:
           COMMON_FLAGS="-Dgrid_run=Y -Dheadless=Y -Durl=${SUT_URL} -DstrictA11y=${STRICT_A11Y}"
 
           if [ "$SELECTED_SUITE" = "all" ]; then
-            mvn test -Psmoke $COMMON_FLAGS
-            mvn test -Psanity $COMMON_FLAGS
-            mvn test -Pregression $COMMON_FLAGS
+            mvn test $COMMON_FLAGS
             mvn test -Pparallel-grid $COMMON_FLAGS
           else
             mvn test -P"$SELECTED_SUITE" $COMMON_FLAGS
           fi
 
-      - name: Stop Video Container to Finalize MP4
+      - name: Stop All 3 Video Containers to Finalize MP4 Headers
         if: always()
         run: |
-          docker stop selenium-chrome-video || true
+          docker stop -t 15 selenium-chrome-video selenium-edge-video selenium-firefox-video || true
           ls -lh videos/ || true
 
-      - name: Upload ExtentReports, Screenshots & MP4 Video
+      - name: Upload ExtentReports, Screenshots & MP4 Videos
         if: always()
         uses: actions/upload-artifact@v4
         with:
