@@ -129,7 +129,7 @@ public class BaseEngine {
         wait.until(d -> {
             boolean domComplete = "complete".equals(js.executeScript("return document.readyState"));
             boolean ajaxIdle = Boolean.TRUE.equals(
-                    js.executeScript("return (typeof jQuery === 'undefined') || (jQuery.active === 0);")
+                        js.executeScript("return (typeof jQuery === 'undefined') || (jQuery.active === 0);")
             );
             String title = d.getTitle();
             return domComplete && ajaxIdle && title != null && !title.isBlank();
