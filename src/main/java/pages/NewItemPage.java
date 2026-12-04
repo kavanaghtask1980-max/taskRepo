@@ -5,7 +5,7 @@ import org.openqa.selenium.By;
 public class NewItemPage extends BasePage {
 
     private static final By NAME_INPUT = By.id("name");
-    private static final By FREESTYLE_CARD = By.cssSelector("li.hudson_model_FreeStyleProject");
+    private static final By FREESTYLE_CARD = By.xpath("//span[text()='Freestyle project']");
     private static final By OK_BUTTON = By.id("ok-button");
     private static final By VALIDATION_ERROR = By.cssSelector("#itemname-invalid, #itemname-required");
 
