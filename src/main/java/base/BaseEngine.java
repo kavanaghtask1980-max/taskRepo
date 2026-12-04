@@ -68,7 +68,7 @@ public class BaseEngine {
                 test.log(Status.INFO, "Screenshot -> " + test.addScreenCaptureFromPath("screenshots/" + screenshotFile));
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            log("[Screenshot Warning] Failed to save screenshot: " + e.getMessage());
         }
     }
 

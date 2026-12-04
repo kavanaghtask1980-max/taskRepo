@@ -33,9 +33,4 @@ public class ApiActions {
         return apiClient.deleteJob(jobName);
     }
 
-    public int wipeAllJobs() {
-        engine.log("[API] Resetting Jenkins to vanilla state (wiping all jobs)...");
-        return apiClient.wipeAllJobs();
-    }
-
 }

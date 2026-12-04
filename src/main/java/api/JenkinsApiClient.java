@@ -1,5 +1,6 @@
 package api;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -9,21 +10,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
-import java.util.Set;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
 
 import config.ConfigManager;
 
 public class JenkinsApiClient {
-
-    private static final Set<String> DEFAULT_PROTECTED_JOBS = Set.of(
-        "Jenkins-CI-Automation-Runner",
-        "Jenkins-Declarative-Pipeline",
-        "Jenkins-Declarative-Pipe"
-    );
 
     private final HttpClient client;
     private final String baseUrl;
@@ -46,86 +41,58 @@ public class JenkinsApiClient {
         return URLEncoder.encode(raw, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
+    private HttpResponse<String> sendRequest(HttpRequest request, String errorContext) {
+        try {
+            return client.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(errorContext + " (interrupted)", e);
+        } catch (IOException e) {
+            throw new RuntimeException(errorContext, e);
+        }
+    }
+
     public List<String> getAllJobNames() {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "api/json?tree=jobs[name]"))
+                .header("Authorization", authHeader)
+                .GET()
+                .build();
+
+        HttpResponse<String> response = sendRequest(request, "Failed to fetch Jenkins jobs via REST API");
+        if (response.statusCode() != 200) {
+            throw new RuntimeException("GET /api/json failed with HTTP " + response.statusCode());
+        }
+
         List<String> jobNames = new ArrayList<>();
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + "api/json?tree=jobs[name]"))
-                    .header("Authorization", authHeader)
-                    .GET()
-                    .build();
-
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) {
-                throw new RuntimeException("GET /api/json failed with HTTP " + response.statusCode());
-            }
-
             JSONObject root = (JSONObject) new JSONParser().parse(response.body());
             JSONArray jobs = (JSONArray) root.get("jobs");
-
             for (Object item : jobs) {
                 JSONObject job = (JSONObject) item;
                 jobNames.add((String) job.get("name"));
             }
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to fetch Jenkins jobs via REST API", e);
+        } catch (ParseException e) {
+            throw new RuntimeException("Failed to parse JSON job list from /api/json", e);
         }
         return jobNames;
     }
 
     public int deleteJob(String jobName) {
-        try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + "job/" + encodeUrlSegment(jobName) + "/doDelete"))
-                    .header("Authorization", authHeader)
-                    .POST(HttpRequest.BodyPublishers.noBody())
-                    .build();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "job/" + encodeUrlSegment(jobName) + "/doDelete"))
+                .header("Authorization", authHeader)
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
 
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() == 401 || response.statusCode() == 403) {
-                throw new RuntimeException(
+        HttpResponse<String> response = sendRequest(request, "Failed to delete Jenkins job via API: " + jobName);
+        if (response.statusCode() == 401 || response.statusCode() == 403) {
+            throw new RuntimeException(
                     "Jenkins API rejected deleteJob('" + jobName + "') with HTTP " + response.statusCode()
                     + ". Check that JENKINS_TOKEN (or configs/secrets.properties -> jenkinsToken) is valid!"
-                );
-            }
-            return response.statusCode();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to delete Jenkins job via API: " + jobName, e);
+            );
         }
-    }
-
-    public int resetAllJobsExcept(String protectedJobsCsv) {
-        java.util.Set<String> protectedSet = new java.util.HashSet<>(DEFAULT_PROTECTED_JOBS);
-        if (protectedJobsCsv != null && !protectedJobsCsv.isBlank()) {
-            for (String item : protectedJobsCsv.split(",")) {
-                String trimmed = item.trim();
-                if (!trimmed.isEmpty()) {
-                    protectedSet.add(trimmed);
-                }
-            }
-        }
-
-        int removedCount = 0;
-        for (String jobName : getAllJobNames()) {
-            if (!protectedSet.contains(jobName)) {
-                int status = deleteJob(jobName);
-                System.out.println("[API Reset] Deleted '" + jobName + "' -> HTTP " + status);
-                removedCount++;
-            }
-        }
-        return removedCount;
-    }
-
-    public int wipeAllJobs() {
-        List<String> jobs = getAllJobNames();
-        int deletedCount = 0;
-
-        for (String job : jobs) {
-            int status = deleteJob(job);
-            System.out.println("[API Vanilla Wipe] Deleted '" + job + "' -> HTTP " + status);
-            deletedCount++;
-        }
-        return deletedCount;
+        return response.statusCode();
     }
 
     public int createFreestyleJobViaApi(String jobName, String description) {
@@ -152,76 +119,55 @@ public class JenkinsApiClient {
     }
 
     public int postRawXmlStatus(String relativePath, String rawXml) {
-        try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + relativePath))
-                    .header("Authorization", authHeader)
-                    .header("Content-Type", "application/xml")
-                    .POST(HttpRequest.BodyPublishers.ofString(rawXml))
-                    .build();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + relativePath))
+                .header("Authorization", authHeader)
+                .header("Content-Type", "application/xml")
+                .POST(HttpRequest.BodyPublishers.ofString(rawXml))
+                .build();
 
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            return response.statusCode();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed authenticated XML POST to: " + relativePath, e);
-        }
+        return sendRequest(request, "Failed authenticated XML POST to: " + relativePath).statusCode();
     }
 
+    public int postUnauthenticatedStatus(String relativePath) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + relativePath))
+                .header("Content-Type", "application/xml")
+                .POST(HttpRequest.BodyPublishers.ofString("<project/>"))
+                .build();
+
+        return sendRequest(request, "Failed unauthenticated POST to: " + relativePath).statusCode();
+    }
+
+
     public int getEndpointStatus(String relativePath, boolean authenticated) {
-        try {
-            HttpRequest.Builder builder = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + relativePath))
-                    .GET();
-            if (authenticated) {
-                builder.header("Authorization", authHeader);
-            }
-            return client.send(builder.build(), HttpResponse.BodyHandlers.ofString()).statusCode();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed GET request to: " + relativePath, e);
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + relativePath))
+                .GET();
+        if (authenticated) {
+            builder.header("Authorization", authHeader);
         }
+        return sendRequest(builder.build(), "Failed GET request to: " + relativePath).statusCode();
     }
 
     public int getWithInvalidTokenStatus(String relativePath) {
         String bogusAuth = "Basic " + Base64.getEncoder().encodeToString("invalid-user:forged-token-00000".getBytes(StandardCharsets.UTF_8));
-        try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + relativePath))
-                    .header("Authorization", bogusAuth)
-                    .GET()
-                    .build();
-            return client.send(request, HttpResponse.BodyHandlers.ofString()).statusCode();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed invalid-token GET request to: " + relativePath, e);
-        }
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + relativePath))
+                .header("Authorization", bogusAuth)
+                .GET()
+                .build();
+
+        return sendRequest(request, "Failed invalid-token GET request to: " + relativePath).statusCode();
     }
 
     public String getEndpointBody(String relativePath) {
-        try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + relativePath))
-                    .header("Authorization", authHeader)
-                    .GET()
-                    .build();
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) {
-                throw new RuntimeException("GET " + relativePath + " returned HTTP " + response.statusCode());
-            }
-            return response.body();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to fetch body from: " + relativePath, e);
-        }
-    }
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + relativePath))
+                .header("Authorization", authHeader)
+                .GET()
+                .build();
 
-    public int postUnauthenticatedStatus(String relativePath) {
-        try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + relativePath))
-                    .header("Content-Type", "application/xml")
-                    .POST(HttpRequest.BodyPublishers.ofString("<project/>"))
-                    .build();
-            return client.send(request, HttpResponse.BodyHandlers.ofString()).statusCode();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed unauthenticated POST to: " + relativePath, e);
-        }
+        return sendRequest(request, "Failed GET body request to: " + relativePath).body();
     }
 }
