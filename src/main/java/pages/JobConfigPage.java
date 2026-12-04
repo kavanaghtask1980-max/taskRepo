@@ -28,6 +28,10 @@ public class JobConfigPage extends BasePage {
     private static final By ARCHIVE_OPTION_BUTTON = By.xpath("//button[contains(normalize-space(),'Archive the artifacts')]");
     private static final By ARTIFACTS_INPUT = By.name("_.artifacts");
 
+    private static final By BUILD_CONTAINER = By.cssSelector("div.app-builds-container__items");
+    private static final By BUILD_REVEAL_BUTTONS = By.cssSelector("button.jenkins-card__reveal.jenkins-jumplist-link");
+    private static final By BUILD_ITEM_LINKS = By.cssSelector("a.app-builds-container__item__inner__link");
+
     private final NewItemPage newItemPage = new NewItemPage();
 
     public void openJobConfigurePage(String jobName) {
@@ -68,9 +72,9 @@ public class JobConfigPage extends BasePage {
     }
 
     public void openBuildHistoryMenu(String buildNumber) {
-        WebElement buildContainer = driver().findElement(By.cssSelector("div.app-builds-container__items"));
-        List<WebElement> buildButtons = buildContainer.findElements(By.cssSelector("button.jenkins-card__reveal.jenkins-jumplist-link"));
-        List<WebElement> buildLinks = buildContainer.findElements(By.cssSelector("a.app-builds-container__item__inner__link"));
+        WebElement buildContainer = getElement(BUILD_CONTAINER);
+        List<WebElement> buildButtons = buildContainer.findElements(BUILD_REVEAL_BUTTONS);
+        List<WebElement> buildLinks = buildContainer.findElements(BUILD_ITEM_LINKS);
 
         for (int i = 1; i < buildButtons.size(); i++) {
             String href = buildLinks.get(i).getAttribute("href");
@@ -104,41 +108,28 @@ public class JobConfigPage extends BasePage {
     }
 
     private void configureGitScm(String gitUrl, String branch) {
-        jsClick(driver().findElement(GIT_RADIO_LABEL));
-        pause(1);
-
-        WebElement repoInput = driver().findElements(GIT_URL_INPUT).stream()
-                .filter(WebElement::isDisplayed)
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Visible Git Repository URL input not found"));
-        repoInput.clear();
-        repoInput.sendKeys(gitUrl);
-
-        WebElement branchInput = driver().findElements(GIT_BRANCH_INPUT).stream()
-                .filter(WebElement::isDisplayed)
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Visible Git Branch Specifier input not found"));
-        branchInput.clear();
-        branchInput.sendKeys(branch);
+        jsClick(GIT_RADIO_LABEL);
+        typeFirstVisible(GIT_URL_INPUT, gitUrl);
+        typeFirstVisible(GIT_BRANCH_INPUT, branch);
     }
 
     private void configurePollScmTrigger(String pollSchedule) {
-        jsClick(driver().findElement(POLL_SCM_LABEL));
+        jsClick(POLL_SCM_LABEL);
         type(POLL_SCM_SCHEDULE_INPUT, pollSchedule);
     }
 
     private void configureMavenBuildStep(String pomPath, String mavenGoals) {
-        jsClick(driver().findElement(ADD_BUILD_STEP_BUTTON));
-        jsClick(driver().findElement(MAVEN_OPTION_BUTTON));
+        jsClick(ADD_BUILD_STEP_BUTTON);
+        jsClick(MAVEN_OPTION_BUTTON);
         type(MAVEN_GOALS_INPUT, mavenGoals);
 
-        jsClick(driver().findElement(MAVEN_ADVANCED_BUTTON));
+        jsClick(MAVEN_ADVANCED_BUTTON);
         type(MAVEN_POM_INPUT, pomPath);
     }
 
     private void configureArtifactArchiving(String artifactPattern) {
-        jsClick(driver().findElement(ADD_POST_BUILD_BUTTON));
-        jsClick(driver().findElement(ARCHIVE_OPTION_BUTTON));
+        jsClick(ADD_POST_BUILD_BUTTON);
+        jsClick(ARCHIVE_OPTION_BUTTON);
         type(ARTIFACTS_INPUT, artifactPattern);
     }
 }

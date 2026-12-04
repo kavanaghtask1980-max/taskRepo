@@ -52,21 +52,38 @@ public abstract class BasePage {
     }
 
     protected WebElement getElement(By by) {
-        waitFor().until(ExpectedConditions.presenceOfElementLocated(by));
-        waitFor().until(ExpectedConditions.visibilityOfElementLocated(by));
-        return driver().findElement(by);
+        try {
+            waitFor().until(ExpectedConditions.presenceOfElementLocated(by));
+            waitFor().until(ExpectedConditions.visibilityOfElementLocated(by));
+            return driver().findElement(by);
+        } catch (org.openqa.selenium.TimeoutException e) {
+            throw new RuntimeException(
+                    "Timed out after 15s waiting for visible element [" + by + "] on page '" + getTitle() + "'", e
+            );
+        }
     }
 
     protected boolean isElementPresent(By by) {
-        driver().manage().timeouts().implicitlyWait(Duration.ZERO);
-        boolean present = !driver().findElements(by).isEmpty();
-        driver().manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
-        return present;
+        Duration previousTimeout = driver().manage().timeouts().getImplicitWaitTimeout();
+        try {
+            driver().manage().timeouts().implicitlyWait(Duration.ZERO);
+            return !driver().findElements(by).isEmpty();
+        } finally {
+            driver().manage().timeouts().implicitlyWait(previousTimeout);
+        }
     }
 
     protected void click(By locator) {
-        getElement(locator).click();
+        try {
+            getElement(locator).click();
+        } catch (org.openqa.selenium.StaleElementReferenceException e) {
+            getElement(locator).click();
+        }
         waitForPageToLoad();
+    }
+
+    protected void jsClick(By locator) {
+        jsClick(getElement(locator));
     }
 
     protected void jsClick(WebElement element) {
@@ -83,6 +100,15 @@ public abstract class BasePage {
         WebElement element = getElement(locator);
         element.clear();
         element.sendKeys(text);
+    }
+
+    protected void typeFirstVisible(By locator, String text) {
+        WebElement visibleInput = waitFor().until(d -> d.findElements(locator).stream()
+                .filter(WebElement::isDisplayed)
+                .findFirst()
+                .orElse(null));
+        visibleInput.clear();
+        visibleInput.sendKeys(text);
     }
 
     protected void typeAndBlur(By locator, String text) {
@@ -103,6 +129,11 @@ public abstract class BasePage {
         element.sendKeys(Keys.TAB);
     }
 
+    protected void typeAndWaitFor(By inputLocator, String text, By expectedResultLocator) {
+        typeViaJsAndBlur(inputLocator, text);
+        waitFor().until(ExpectedConditions.presenceOfElementLocated(expectedResultLocator));
+    }
+
     protected String getNonEmptyText(By locator) {
         return getElement(locator).getText().trim();
     }
@@ -111,12 +142,14 @@ public abstract class BasePage {
         actions().moveToElement(element).perform();
     }
 
-    protected void pause(int seconds) {
-        try {
-            Thread.sleep(seconds * 1000L);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+    protected void selectDropdownOption(By menuLocator, By itemLocator, String expectedOptionText) {
+        WebElement menu = getElement(menuLocator);
+        WebElement match = menu.findElements(itemLocator).stream()
+                .peek(this::hover)
+                .filter(item -> item.getText().contains(expectedOptionText))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Dropdown option not found: " + expectedOptionText));
+        jsClick(match);
     }
 
     private void waitForPageToLoad() {
