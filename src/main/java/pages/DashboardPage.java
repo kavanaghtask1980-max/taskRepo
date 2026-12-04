@@ -4,7 +4,6 @@ import java.time.Duration;
 import java.util.List;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 
 public class DashboardPage extends BasePage {
@@ -23,10 +22,8 @@ public class DashboardPage extends BasePage {
     public void search(String query) {
         click(SEARCH_BUTTON);
         typeViaJsAndBlur(SEARCH_INPUT, query);
-        WebElement searchInput = getElement(SEARCH_INPUT);
         pause(1);
-        searchInput.sendKeys(Keys.ENTER);
-        waitForPageToLoad();
+        pressEnter(SEARCH_INPUT);
     }
 
     public boolean isJobListed(String jobName) {
@@ -54,7 +51,6 @@ public class DashboardPage extends BasePage {
 
             if (optionText.contains(menuOption)) {
                 jsClick(item);
-                waitForPageToLoad();
                 break;
             }
         }

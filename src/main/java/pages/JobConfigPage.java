@@ -40,7 +40,6 @@ public class JobConfigPage extends BasePage {
 
     public void clickSave() {
         click(SAVE_BUTTON);
-        waitForPageToLoad();
     }
 
     public void createFreestyleJob(String jobName, String description) {
@@ -58,7 +57,6 @@ public class JobConfigPage extends BasePage {
     public void deleteCurrentJob() {
         click(DELETE_LINK);
         click(CONFIRM_DELETE_BUTTON);
-        waitForPageToLoad();
     }
 
     public void seedFreestyleJobIfMissing(String jobName, String description, DashboardPage dashboard) {
@@ -81,7 +79,6 @@ public class JobConfigPage extends BasePage {
 
             if (href != null && href.contains(buildNumber)) {
                 jsClick(button);
-                waitForPageToLoad();
                 break;
             }
         }

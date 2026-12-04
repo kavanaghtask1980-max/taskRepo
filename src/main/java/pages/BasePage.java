@@ -37,10 +37,14 @@ public abstract class BasePage {
         return rawUrl.endsWith("/") ? rawUrl : rawUrl + "/";
     }
 
+    protected void navigateTo(String url) {
+        driver().get(url);
+        waitForPageToLoad();
+    }
+
     protected void openRelativePath(String relativePath) {
         String cleanPath = relativePath.startsWith("/") ? relativePath.substring(1) : relativePath;
-        driver().get(getBaseUrl() + cleanPath);
-        waitForPageToLoad();
+        navigateTo(getBaseUrl() + cleanPath);
     }
 
     public String getTitle() {
@@ -62,6 +66,17 @@ public abstract class BasePage {
 
     protected void click(By locator) {
         getElement(locator).click();
+        waitForPageToLoad();
+    }
+
+    protected void jsClick(WebElement element) {
+        js().executeScript("arguments[0].click();", element);
+        waitForPageToLoad();
+    }
+
+    protected void pressEnter(By locator) {
+        getElement(locator).sendKeys(Keys.ENTER);
+        waitForPageToLoad();
     }
 
     protected void type(By locator, String text) {
@@ -92,15 +107,19 @@ public abstract class BasePage {
         return getElement(locator).getText().trim();
     }
 
-    protected void jsClick(WebElement element) {
-        js().executeScript("arguments[0].click();", element);
-    }
-
     protected void hover(WebElement element) {
         actions().moveToElement(element).perform();
     }
 
-    protected void waitForPageToLoad() {
+    protected void pause(int seconds) {
+        try {
+            Thread.sleep(seconds * 1000L);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private void waitForPageToLoad() {
         try {
             Thread.sleep(300L);
         } catch (InterruptedException e) {
@@ -115,13 +134,5 @@ public abstract class BasePage {
             String title = d.getTitle();
             return domComplete && ajaxIdle && title != null && !title.isBlank();
         });
-    }
-
-    protected void pause(int seconds) {
-        try {
-            Thread.sleep(seconds * 1000L);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
     }
 }

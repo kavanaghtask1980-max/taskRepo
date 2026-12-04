@@ -16,22 +16,20 @@ public class LoginPage extends BasePage {
     private static final By SUBMIT_BUTTON = By.cssSelector("button.jenkins-button--primary");
 
     public void openAndLoginIfNeeded(String urlKey) {
-        driver().get(ConfigManager.getEnv(urlKey));
+        navigateTo(ConfigManager.getEnv(urlKey));
 
         driver().manage().timeouts().implicitlyWait(Duration.ZERO);
         List<WebElement> signInLinks = driver().findElements(HEADER_SIGN_IN_LINK);
         driver().manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
 
         if (!signInLinks.isEmpty() && signInLinks.get(0).isDisplayed()) {
-            signInLinks.get(0).click();
-            waitForPageToLoad();
+            jsClick(signInLinks.get(0));
         }
 
         if (isElementPresent(USERNAME_INPUT)) {
             type(USERNAME_INPUT, ConfigManager.getEnv("jenkinsUser"));
             type(PASSWORD_INPUT, ConfigManager.getEnv("jenkinsPass"));
             click(SUBMIT_BUTTON);
-            waitForPageToLoad();
         }
     }
 }

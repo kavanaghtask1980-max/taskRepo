@@ -40,13 +40,11 @@ public class NewItemPage extends BasePage {
         open();
         enterNameAndSelectFreestyle(jobName);
         click(OK_BUTTON);
-        waitForPageToLoad();
     }
 
     public void startFreestyleJobViaJs(String jobName) {
         open();
         enterNameViaJsAndSelectFreestyle(jobName);
         click(OK_BUTTON);
-        waitForPageToLoad();
     }
 }
