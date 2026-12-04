@@ -13,9 +13,23 @@ public class NegativeValidationTests extends BaseTest {
         dataProvider = "negativeValidationData",
         dataProviderClass = JsonDataProvider.class,
         groups = {"sanity", "negative"},
-        description = "[JEN-NEG-001] Data-driven negative validation, XSS/SQLi neutralization, emoji, and multi-byte UTF-8 matrix"
+        description = "[JEN-NEG-001] Full data-driven negative validation, XSS/SQLi neutralization, emoji, and multi-byte UTF-8 matrix"
     )
     public void verifyDataDrivenNegativeAndUtf8Matrix(JSONObject data) {
+        executeValidationCase(data);
+    }
+
+    @Test(
+        dataProvider = "negativeValidationSample",
+        dataProviderClass = JsonDataProvider.class,
+        groups = {"parallel-sample"},
+        description = "[JEN-NEG-002] Stratified random 5-category sample across parallel browsers"
+    )
+    public void verifyStratifiedNegativeSample(JSONObject data) {
+        executeValidationCase(data);
+    }
+
+    private void executeValidationCase(JSONObject data) {
         String category = (String) data.get("category");
         String label = (String) data.get("label");
         String jobName = (String) data.get("jobName");

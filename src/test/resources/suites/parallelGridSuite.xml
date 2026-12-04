@@ -7,6 +7,11 @@
             <class name="tests.smoke.JenkinsSmokeTests" />
             <class name="tests.sanity.JenkinsSanityTests" />
             <class name="tests.sanity.AccessibilityComplianceTests" />
+            <class name="tests.negative.NegativeValidationTests">
+                <methods>
+                    <include name="verifyStratifiedNegativeSample" />
+                </methods>
+            </class>
         </classes>
     </test>
 
@@ -16,6 +21,11 @@
             <class name="tests.smoke.JenkinsSmokeTests" />
             <class name="tests.sanity.JenkinsSanityTests" />
             <class name="tests.sanity.AccessibilityComplianceTests" />
+            <class name="tests.negative.NegativeValidationTests">
+                <methods>
+                    <include name="verifyStratifiedNegativeSample" />
+                </methods>
+            </class>
         </classes>
     </test>
 
@@ -25,6 +35,11 @@
             <class name="tests.smoke.JenkinsSmokeTests" />
             <class name="tests.sanity.JenkinsSanityTests" />
             <class name="tests.sanity.AccessibilityComplianceTests" />
+            <class name="tests.negative.NegativeValidationTests">
+                <methods>
+                    <include name="verifyStratifiedNegativeSample" />
+                </methods>
+            </class>
         </classes>
     </test>
 

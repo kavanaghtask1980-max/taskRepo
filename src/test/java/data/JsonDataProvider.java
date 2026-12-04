@@ -3,7 +3,10 @@ package data;
 import java.io.FileReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -34,6 +37,11 @@ public class JsonDataProvider {
         return loadJsonArray("negative_validation_data.json");
     }
 
+    @DataProvider(name = "negativeValidationSample")
+    public static Object[][] getNegativeValidationSample() {
+        return loadStratifiedSample("negative_validation_data.json", "category");
+    }
+
     public static Object[][] loadJsonArray(String fileName) {
         List<Object[]> activeRows = new ArrayList<>();
         JSONParser parser = new JSONParser();
@@ -55,5 +63,24 @@ public class JsonDataProvider {
         }
 
         return activeRows.toArray(new Object[0][0]);
+    }
+
+    public static Object[][] loadStratifiedSample(String fileName, String groupByKey) {
+        Object[][] allRows = loadJsonArray(fileName);
+        Map<String, List<JSONObject>> buckets = new LinkedHashMap<>();
+
+        for (Object[] rowWrapper : allRows) {
+            JSONObject row = (JSONObject) rowWrapper[0];
+            String bucketKey = String.valueOf(row.getOrDefault(groupByKey, "DEFAULT"));
+            buckets.computeIfAbsent(bucketKey, k -> new ArrayList<>()).add(row);
+        }
+
+        List<Object[]> sampledRows = new ArrayList<>();
+        for (List<JSONObject> bucket : buckets.values()) {
+            JSONObject randomPick = bucket.get(ThreadLocalRandom.current().nextInt(bucket.size()));
+            sampledRows.add(new Object[]{ randomPick });
+        }
+
+        return sampledRows.toArray(new Object[0][0]);
     }
 }
