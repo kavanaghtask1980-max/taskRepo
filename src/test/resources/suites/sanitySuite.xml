@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<suite name="SanitySuite">
-    <test name="Sanity - Navigation, Accessibility, API Contract and Validation">
+<suite name="SanitySuite" verbose="1">
+    <test name="Sanity - Search, Admin, Accessibility, API Contract and Validation">
         <classes>
             <class name="tests.sanity.JenkinsSanityTests" />
+            <class name="tests.sanity.AdminAndUserManagementTests" />
+            <class name="tests.sanity.AccessibilityComplianceTests" />
             <class name="tests.api.JenkinsApiContractTests" />
             <class name="tests.security.SecurityAccessTests" />
-            <class name="tests.negative.NegativeValidationTests" />
+            <class name="tests.negative.NegativeValidationTests">
+                <methods>
+                    <include name="verifyDataDrivenNegativeAndUtf8Matrix" />
+                </methods>
+            </class>
         </classes>
     </test>
 </suite>

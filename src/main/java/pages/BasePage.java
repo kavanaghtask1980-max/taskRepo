@@ -144,6 +144,20 @@ public abstract class BasePage {
         waitFor().until(ExpectedConditions.presenceOfElementLocated(expectedResultLocator));
     }
 
+    protected String waitForTextMatchingAny(By locator, int timeoutSeconds, String... terminalTokens) {
+        WebDriverWait customWait = new WebDriverWait(driver(), Duration.ofSeconds(timeoutSeconds));
+        return customWait.until(d -> {
+            String currentText = getElement(locator).getText();
+            for (String token : terminalTokens) {
+                if (currentText.contains(token)) {
+                    return currentText;
+                }
+            }
+            return null;
+        });
+    }
+
+
     protected String getNonEmptyText(By locator) {
         return getElement(locator).getText().trim();
     }

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<suite name="RegressionSuite">
-    <test name="Regression - Job Lifecycle, CI Provisioning and Concurrency">
+<suite name="RegressionSuite" verbose="1">
+    <test name="Regression - Job Lifecycle, Item Types, Live Builds, CI Provisioning and Concurrency">
         <classes>
             <class name="tests.regression.JobLifecycleTests" />
+            <class name="tests.regression.ItemTypesAndCopyTests" />
+            <class name="tests.regression.BuildExecutionTests" />
             <class name="tests.regression.CiJobProvisioningTests" />
             <class name="tests.negative.ConcurrencyAndSessionTests" />
         </classes>

@@ -29,10 +29,17 @@ public class AccessibilityComplianceTests extends BaseTest {
     @Test(priority = 3, groups = {"sanity", "a11y"},
           description = "[JEN-A11Y-003] Verify Project Job Status page passes WCAG 2.1 AA and landmark checks")
     public void verifyProjectJobPageAccessibility() {
-        app.login().openAndLoginIfNeeded("url");
-        app.dashboard().search("auth-service-pr-validation");
-        app.audit().wcag21AA("Jenkins Project Status Page");
-        app.audit().semanticLandmarksPresent("Jenkins Project Status Page");
-        app.assertAll();
+        String probeJob = app.uniqueJobName("a11y-project");
+
+        try {
+            app.api().createFreestyleJob(probeJob, "Ephemeral job for WCAG project view audit");
+            app.login().openAndLoginIfNeeded("url");
+            app.dashboard().search(probeJob);
+            app.audit().wcag21AA("Jenkins Project Status Page");
+            app.audit().semanticLandmarksPresent("Jenkins Project Status Page");
+            app.assertAll();
+        } finally {
+            app.api().deleteJob(probeJob);
+        }
     }
 }

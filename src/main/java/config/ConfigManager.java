@@ -2,22 +2,23 @@ package config;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
 public class ConfigManager {
 
-    private static final Properties envProps = new Properties();
-    private static final Properties targetEnvProps = new Properties();
-    private static final Properties secretProps = new Properties();
-    private static final String activeEnv;
+    private static final Properties ENV_PROPS = new Properties();
+    private static final Properties TARGET_ENV_PROPS = new Properties();
+    private static final Properties SECRET_PROPS = new Properties();
+    private static final String ACTIVE_ENV;
 
     static {
         try {
             // 1. Load global execution defaults (env.properties)
             try (InputStream is = ConfigManager.class.getClassLoader().getResourceAsStream("configs/env.properties")) {
                 if (is != null) {
-                    envProps.load(is);
+                    ENV_PROPS.load(is);
                 }
             }
 
@@ -25,17 +26,17 @@ public class ConfigManager {
             String resolvedEnv = firstNonBlank(
                     System.getProperty("env"),
                     System.getenv("ENV"),
-                    envProps.getProperty("env"),
+                    ENV_PROPS.getProperty("env"),
                     "qa"
             );
-            activeEnv = resolvedEnv.trim().toLowerCase();
-            System.out.println("[ConfigManager] Active Environment => " + activeEnv.toUpperCase());
+            ACTIVE_ENV = resolvedEnv.trim().toLowerCase();
+            System.out.println("[ConfigManager] Active Environment => " + ACTIVE_ENV.toUpperCase());
 
             // 3. Load environment-specific properties (configs/qa.properties, staging.properties, prod.properties)
-            String envFilePath = "configs/" + activeEnv + ".properties";
+            String envFilePath = "configs/" + ACTIVE_ENV + ".properties";
             try (InputStream is = ConfigManager.class.getClassLoader().getResourceAsStream(envFilePath)) {
                 if (is != null) {
-                    targetEnvProps.load(is);
+                    TARGET_ENV_PROPS.load(is);
                 } else {
                     throw new RuntimeException("Environment config file not found on classpath: " + envFilePath);
                 }
@@ -45,23 +46,23 @@ public class ConfigManager {
             File secretFile = new File("src/test/resources/configs/secrets.properties");
             if (secretFile.exists()) {
                 try (FileInputStream fis = new FileInputStream(secretFile)) {
-                    secretProps.load(fis);
+                    SECRET_PROPS.load(fis);
                 }
             }
-        } catch (Exception e) {
+        } catch (IOException | RuntimeException e) {
             throw new RuntimeException("Failed to initialize ConfigManager", e);
         }
     }
 
     public static String getActiveEnv() {
-        return activeEnv;
+        return ACTIVE_ENV;
     }
 
     public static String getGlobal(String key) {
         return firstNonBlank(
                 System.getProperty(key),
                 System.getenv(key.toUpperCase()),
-                envProps.getProperty(key)
+                ENV_PROPS.getProperty(key)
         );
     }
 
@@ -69,9 +70,9 @@ public class ConfigManager {
         return firstNonBlank(
                 System.getProperty(key),
                 System.getenv(key.toUpperCase()),
-                secretProps.getProperty(key),
-                targetEnvProps.getProperty(key),
-                envProps.getProperty(key)
+                SECRET_PROPS.getProperty(key),
+                TARGET_ENV_PROPS.getProperty(key),
+                ENV_PROPS.getProperty(key)
         );
     }
 

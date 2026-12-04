@@ -92,11 +92,12 @@
   },
   {
     "runMode": "Y",
-    "category": "INVALID_CHAR",
-    "label": "Duplicate seeded job conflict",
-    "jobName": "auth-service-pr-validation",
+    "category": "DUPLICATE_JOB",
+    "label": "Duplicate existing job conflict",
+    "jobName": "duplicate-conflict-probe",
     "expectedError": "already exists"
   },
+
   {
     "runMode": "Y",
     "category": "UTF8_ROUNDTRIP",

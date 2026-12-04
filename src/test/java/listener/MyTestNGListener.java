@@ -25,7 +25,11 @@ public class MyTestNGListener implements ITestListener, IAnnotationTransformer {
 
     @Override
     public void onTestFailure(ITestResult result) {
-        String errorMsg = result.getThrowable() != null ? result.getThrowable().getMessage() : "Unknown failure";
+        Throwable throwable = result.getThrowable();
+        String errorMsg = (throwable != null && throwable.getMessage() != null)
+                ? throwable.getMessage()
+                : "Unknown failure";
+
         System.out.println("***************************Test Failed " + result.getName());
         System.out.println(errorMsg);
 
@@ -35,15 +39,19 @@ public class MyTestNGListener implements ITestListener, IAnnotationTransformer {
         if (app != null && app.driver != null) {
             try {
                 app.takeScreenShot();
-            } catch (Exception e) {
+            } catch (RuntimeException e) {
                 System.out.println("[Listener Warning] Could not capture failure screenshot: " + e.getMessage());
             }
         }
 
         if (test != null) {
-            test.log(Status.FAIL, result.getName() + " failed: " + errorMsg);
+            String safeHtmlMsg = errorMsg.replace("&", "&amp;")
+                                         .replace("<", "&lt;")
+                                         .replace(">", "&gt;");
+            test.log(Status.FAIL, result.getName() + " failed: " + safeHtmlMsg);
         }
     }
+
 
     @Override
     public void onTestSuccess(ITestResult result) {

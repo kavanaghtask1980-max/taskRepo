@@ -70,6 +70,25 @@ public class NegativeValidationTests extends BaseTest {
             case "EMOJI_ROUNDTRIP" -> executeUtf8RoundTrip(label, jobName + "-" + app.getBrowserName(), true);
             case "UTF8_ROUNDTRIP" -> executeUtf8RoundTrip(label, jobName + "-" + app.getBrowserName(), false);
             default -> Assert.fail("Unknown negative validation category in JSON: " + category);
+            case "DUPLICATE_JOB" -> {
+                String existingJob = app.uniqueJobName(jobName);
+                try {
+                    app.api().createFreestyleJob(existingJob, "Temporary job to verify duplicate name validation");
+                    app.log("[Negative] Duplicate job conflict dataset [" + label + "] => '" + existingJob + "'");
+                    app.newItem().open();
+                    String actualError = app.newItem().enterNameSelectFreestyleAndGetError(existingJob);
+                    Assert.assertTrue(
+                            actualError.contains(expectedError),
+                            "Expected validation error '" + expectedError + "' for [" + label + "], got: " + actualError
+                    );
+                    Assert.assertFalse(
+                            app.newItem().isOkButtonEnabled(),
+                            "Expected OK button to be disabled for duplicate job name [" + existingJob + "]"
+                    );
+                } finally {
+                    app.api().deleteJob(existingJob);
+                }
+            }
         }
     }
 

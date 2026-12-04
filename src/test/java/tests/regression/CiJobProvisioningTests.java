@@ -1,7 +1,6 @@
 package tests.regression;
 
 import org.json.simple.JSONObject;
-import org.testng.SkipException;
 import org.testng.annotations.Test;
 
 import base.BaseTest;
@@ -14,15 +13,12 @@ public class CiJobProvisioningTests extends BaseTest {
         groups = {"regression"},
         dataProvider = "ciJobData",
         dataProviderClass = JsonDataProvider.class,
-        description = "[JEN-REG-002] Reset Jenkins to clean state and provision full CI Freestyle build job via UI"
+        description = "[JEN-REG-002] Provision full CI Freestyle job variations (Git SCM, Poll SCM, Maven, Artifacts) and clean up"
     )
     public void verifyFullCiBuildJobProvisioning(JSONObject data) {
-        if (System.getenv("BUILD_NUMBER") != null) {
-            throw new SkipException("Skipping destructive vanilla wipe inside active Jenkins CI build");
-        }
-
         String testName = (String) data.get("testName");
-        String jobName = (String) data.get("jobName");
+        String baseJobName = (String) data.get("jobName");
+        String dynamicJobName = app.uniqueJobName(baseJobName);
         String description = (String) data.get("description");
         String gitUrl = (String) data.get("gitUrl");
         String branch = (String) data.get("branch");
@@ -31,17 +27,17 @@ public class CiJobProvisioningTests extends BaseTest {
         String mavenGoals = (String) data.get("mavenGoals");
         String artifactPattern = (String) data.get("artifactPattern");
 
-        app.log("[Regression] Executing dataset [" + testName + "] -> Provisioning CI job: " + jobName);
-        int wiped = app.api().wipeAllJobs();
-        app.log("[Regression] Vanilla reset complete. Removed " + wiped + " existing jobs.");
+        try {
+            app.log("[Regression] Executing dataset [" + testName + "] -> Provisioning CI job: " + dynamicJobName);
 
-        app.login().openAndLoginIfNeeded("url");
+            app.jobConfig().createConfiguredCiJob(
+                    dynamicJobName, description, gitUrl, branch, pollSchedule, pomPath, mavenGoals, artifactPattern
+            );
 
-        app.jobConfig().createConfiguredCiJob(
-                jobName, description, gitUrl, branch, pollSchedule, pomPath, mavenGoals, artifactPattern
-        );
-
-        app.verify().titleContains(jobName);
-        app.verify().jobExistsViaApi(jobName);
+            app.verify().titleContains(dynamicJobName);
+            app.verify().jobExistsViaApi(dynamicJobName);
+        } finally {
+            app.api().deleteJob(dynamicJobName);
+        }
     }
 }

@@ -1,11 +1,9 @@
 package base;
 
-import org.json.simple.JSONObject;
 import org.testng.ITestContext;
 import org.testng.SkipException;
 import org.testng.annotations.AfterTest;
 import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.BeforeSuite;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Optional;
@@ -15,39 +13,17 @@ import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
 import com.aventstack.extentreports.Status;
 
-import api.JenkinsApiClient;
 import app.JenkinsApp;
 import config.ConfigManager;
-import data.JsonDataProvider;
 import listener.MyTestNGListener;
 import reports.ExtentManager;
 
 @Listeners(MyTestNGListener.class)
 public class BaseTest {
 
-    private static final String DEFAULT_PROTECTED_JOBS = "Jenkins-CI-Automation-Runner,Jenkins-Declarative-Pipe";
-
     public JenkinsApp app;
     public ExtentReports rep;
     public ExtentTest test;
-
-    @BeforeSuite(alwaysRun = true)
-    public void bootstrapEnvironmentViaApi() {
-        JenkinsApiClient api = new JenkinsApiClient();
-        String protectedJobs = resolveSetting(ConfigManager.getEnv("protectedCiJob"), DEFAULT_PROTECTED_JOBS);
-
-        int removed = api.resetAllJobsExcept(protectedJobs);
-        System.out.println("[BeforeSuite API] Vanilla reset complete (preserved '" + protectedJobs + "'). Removed " + removed + " jobs.");
-
-        Object[][] seedRows = JsonDataProvider.loadJsonArray("seedJobs.json");
-        for (Object[] row : seedRows) {
-            JSONObject jobData = (JSONObject) row[0];
-            String jobName = (String) jobData.get("jobName");
-            String description = (String) jobData.get("description");
-            int status = api.createFreestyleJobViaApi(jobName, description);
-            System.out.println("[BeforeSuite API] Seeded '" + jobName + "' -> HTTP " + status);
-        }
-    }
 
     @Parameters("browser")
     @BeforeTest(alwaysRun = true)
@@ -102,10 +78,7 @@ public class BaseTest {
         if (xmlBrowser != null && !xmlBrowser.isBlank()) {
             return xmlBrowser.trim();
         }
-        return resolveSetting(ConfigManager.getEnv("defaultBrowser"), "Chrome");
-    }
-
-    private String resolveSetting(String candidate, String fallback) {
-        return (candidate != null && !candidate.isBlank()) ? candidate.trim() : fallback;
+        String defaultBrowser = ConfigManager.getEnv("defaultBrowser");
+        return (defaultBrowser != null && !defaultBrowser.isBlank()) ? defaultBrowser.trim() : "Chrome";
     }
 }

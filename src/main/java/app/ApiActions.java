@@ -19,6 +19,10 @@ public class ApiActions {
         return apiClient.getAllJobNames();
     }
 
+    public int getAuthenticatedStatus(String endpoint) {
+        return apiClient.getEndpointStatus(endpoint, true);
+    }
+
     public int createFreestyleJob(String jobName, String description) {
         engine.log("[API] Creating Freestyle job: " + jobName);
         return apiClient.createFreestyleJobViaApi(jobName, description);
