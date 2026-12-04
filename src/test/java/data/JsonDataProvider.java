@@ -71,7 +71,9 @@ public class JsonDataProvider {
 
         for (Object[] rowWrapper : allRows) {
             JSONObject row = (JSONObject) rowWrapper[0];
-            String bucketKey = String.valueOf(row.getOrDefault(groupByKey, "DEFAULT"));
+            Object bucketVal = row.get(groupByKey);
+            String bucketKey = (bucketVal != null) ? bucketVal.toString() : "DEFAULT";
+
             buckets.computeIfAbsent(bucketKey, k -> new ArrayList<>()).add(row);
         }
 
@@ -83,4 +85,5 @@ public class JsonDataProvider {
 
         return sampledRows.toArray(new Object[0][0]);
     }
+
 }

@@ -29,10 +29,11 @@ public class BaseEngine {
     }
 
     public void openBrowser(String browserName) {
-        log("Opening browser [" + browserName + "] | Headless=" + ConfigManager.getLocator("headless")
-                + " | Grid=" + ConfigManager.getLocator("grid_run"));
+        log("Opening browser [" + browserName + "] | Headless=" + ConfigManager.getGlobal("headless")
+                + " | Grid=" + ConfigManager.getGlobal("grid_run"));
         driver = DriverFactory.initDriver(browserName);
     }
+
 
     public void quit() {
         DriverFactory.quitDriver();

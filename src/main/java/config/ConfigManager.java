@@ -1,5 +1,6 @@
 package config;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.util.Properties;
@@ -8,38 +9,29 @@ public class ConfigManager {
 
     private static final Properties envProps = new Properties();
     private static final Properties targetEnvProps = new Properties();
-    private static final Properties locatorProps = new Properties();
     private static final Properties secretProps = new Properties();
     private static final String activeEnv;
 
     static {
         try {
-            // 1. Load global execution toggles (env.properties)
+            // 1. Load global execution defaults (env.properties)
             try (InputStream is = ConfigManager.class.getClassLoader().getResourceAsStream("configs/env.properties")) {
                 if (is != null) {
                     envProps.load(is);
                 }
             }
 
-            // 2. Load UI element locators (locators.properties)
-            try (InputStream is = ConfigManager.class.getClassLoader().getResourceAsStream("configs/locators.properties")) {
-                if (is != null) {
-                    locatorProps.load(is);
-                }
-            }
-
-            // 3. Resolve active environment: CLI (-Denv=qa) -> OS Env (ENV) -> env.properties -> default "qa"
-            String resolvedEnv = System.getProperty("env");
-            if (resolvedEnv == null || resolvedEnv.isBlank()) {
-                resolvedEnv = System.getenv("ENV");
-            }
-            if (resolvedEnv == null || resolvedEnv.isBlank()) {
-                resolvedEnv = envProps.getProperty("env", "qa");
-            }
+            // 2. Resolve active environment: CLI (-Denv=qa) -> OS Env (ENV) -> env.properties -> default "qa"
+            String resolvedEnv = firstNonBlank(
+                    System.getProperty("env"),
+                    System.getenv("ENV"),
+                    envProps.getProperty("env"),
+                    "qa"
+            );
             activeEnv = resolvedEnv.trim().toLowerCase();
             System.out.println("[ConfigManager] Active Environment => " + activeEnv.toUpperCase());
 
-            // 4. Load environment-specific properties (configs/qa.properties, staging.properties, prod.properties)
+            // 3. Load environment-specific properties (configs/qa.properties, staging.properties, prod.properties)
             String envFilePath = "configs/" + activeEnv + ".properties";
             try (InputStream is = ConfigManager.class.getClassLoader().getResourceAsStream(envFilePath)) {
                 if (is != null) {
@@ -49,8 +41,8 @@ public class ConfigManager {
                 }
             }
 
-            // 5. Load optional local gitignored secrets (configs/secrets.properties)
-            java.io.File secretFile = new java.io.File("src/test/resources/configs/secrets.properties");
+            // 4. Load optional local gitignored secrets (configs/secrets.properties)
+            File secretFile = new File("src/test/resources/configs/secrets.properties");
             if (secretFile.exists()) {
                 try (FileInputStream fis = new FileInputStream(secretFile)) {
                     secretProps.load(fis);
@@ -65,55 +57,30 @@ public class ConfigManager {
         return activeEnv;
     }
 
-    public static String getLocator(String key) {
-        String sysProp = System.getProperty(key);
-        if (sysProp != null && !sysProp.isBlank()) {
-            return sysProp;
-        }
-        String loc = locatorProps.getProperty(key);
-        if (loc != null) {
-            return loc;
-        }
-        return envProps.getProperty(key);
-    }
-
     public static String getGlobal(String key) {
-        String sysProp = System.getProperty(key);
-        if (sysProp != null && !sysProp.isBlank()) {
-            return sysProp;
-        }
-        return envProps.getProperty(key);
+        return firstNonBlank(
+                System.getProperty(key),
+                System.getenv(key.toUpperCase()),
+                envProps.getProperty(key)
+        );
     }
 
     public static String getEnv(String key) {
-        // Priority 1: JVM system property (-Dkey=val)
-        String sysProp = System.getProperty(key);
-        if (sysProp != null && !sysProp.isBlank()) {
-            return sysProp;
-        }
+        return firstNonBlank(
+                System.getProperty(key),
+                System.getenv(key.toUpperCase()),
+                secretProps.getProperty(key),
+                targetEnvProps.getProperty(key),
+                envProps.getProperty(key)
+        );
+    }
 
-        // Priority 2: OS / Jenkins CI Environment Variable (exact or UPPER_SNAKE_CASE)
-        String envVar = System.getenv(key);
-        if (envVar != null && !envVar.isBlank()) {
-            return envVar;
+    private static String firstNonBlank(String... candidates) {
+        for (String value : candidates) {
+            if (value != null && !value.isBlank()) {
+                return value.trim();
+            }
         }
-        String snakeKey = key.replaceAll("([a-z])([A-Z]+)", "$1_$2").toUpperCase();
-        String snakeEnvVar = System.getenv(snakeKey);
-        if (snakeEnvVar != null && !snakeEnvVar.isBlank()) {
-            return snakeEnvVar;
-        }
-
-        // Priority 3: Local gitignored secrets.properties
-        String secretVal = secretProps.getProperty(key);
-        if (secretVal != null && !secretVal.isBlank()) {
-            return secretVal;
-        }
-
-        // Priority 4: Active environment properties (qa.properties / staging.properties / prod.properties)
-        String val = targetEnvProps.getProperty(key);
-        if (val != null && val.startsWith("${") && val.endsWith("}")) {
-            return null;
-        }
-        return val;
+        return null;
     }
 }

@@ -162,6 +162,32 @@ public abstract class BasePage {
         jsClick(match);
     }
 
+    protected void clickButtonPairedWithLinkHref(
+            By containerLocator,
+            By buttonLocator,
+            By linkLocator,
+            int startIndex,
+            String expectedHrefFragment) {
+
+        WebElement container = getElement(containerLocator);
+        java.util.List<WebElement> buttons = container.findElements(buttonLocator);
+        java.util.List<WebElement> links = container.findElements(linkLocator);
+        int limit = Math.min(buttons.size(), links.size());
+
+        for (int i = startIndex; i < limit; i++) {
+            WebElement button = buttons.get(i);
+            hover(button);
+            String href = links.get(i).getAttribute("href");
+
+            if (href != null && href.contains(expectedHrefFragment)) {
+                jsClick(button);
+                return;
+            }
+        }
+        throw new RuntimeException("No paired control found matching href fragment: " + expectedHrefFragment);
+    }
+
+
     private void waitForPageToLoad() {
         try {
             Thread.sleep(300L);

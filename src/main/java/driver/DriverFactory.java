@@ -93,14 +93,15 @@ public class DriverFactory {
     }
 
     private static WebDriver startRemoteDriver(MutableCapabilities options) {
-        String gridUrl = ConfigManager.getEnv("grid_url") != null
-                ? ConfigManager.getEnv("grid_url")
-                : "http://localhost:4444";
+             String gridUrl = ConfigManager.getEnv("grid_url") != null
+             ? ConfigManager.getEnv("grid_url")
+             : (ConfigManager.getEnv("hub_url") != null ? ConfigManager.getEnv("hub_url") : "http://localhost:4444");
         try {
             return new RemoteWebDriver(URI.create(gridUrl).toURL(), options);
-        } catch (Exception e) {
+        } catch (java.net.MalformedURLException | IllegalArgumentException e) {
             throw new RuntimeException("Failed to initialize RemoteWebDriver at: " + gridUrl, e);
         }
+
     }
 
     public static void quitDriver() {

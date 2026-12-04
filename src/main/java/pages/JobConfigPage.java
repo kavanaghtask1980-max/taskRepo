@@ -1,9 +1,7 @@
 package pages;
 
-import java.util.List;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
 
 public class JobConfigPage extends BasePage {
 
@@ -72,21 +70,9 @@ public class JobConfigPage extends BasePage {
     }
 
     public void openBuildHistoryMenu(String buildNumber) {
-        WebElement buildContainer = getElement(BUILD_CONTAINER);
-        List<WebElement> buildButtons = buildContainer.findElements(BUILD_REVEAL_BUTTONS);
-        List<WebElement> buildLinks = buildContainer.findElements(BUILD_ITEM_LINKS);
-
-        for (int i = 1; i < buildButtons.size(); i++) {
-            String href = buildLinks.get(i).getAttribute("href");
-            WebElement button = buildButtons.get(i);
-            hover(button);
-
-            if (href != null && href.contains(buildNumber)) {
-                jsClick(button);
-                break;
-            }
-        }
+        clickButtonPairedWithLinkHref(BUILD_CONTAINER, BUILD_REVEAL_BUTTONS, BUILD_ITEM_LINKS, 1, buildNumber);
     }
+
 
     public void createConfiguredCiJob(
             String jobName,
