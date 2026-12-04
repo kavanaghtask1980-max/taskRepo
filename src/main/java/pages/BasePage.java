@@ -83,6 +83,14 @@ public abstract class BasePage {
         }
     }
 
+    protected void click(By locator) {
+        try {
+            getElement(locator).click();
+        } catch (org.openqa.selenium.StaleElementReferenceException e) {
+            getElement(locator).click();
+        }
+        waitForPageToLoad();
+    }
 
     protected void jsClick(By locator) {
         jsClick(getElement(locator));
