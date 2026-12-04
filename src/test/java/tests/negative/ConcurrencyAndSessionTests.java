@@ -26,9 +26,8 @@ public class ConcurrencyAndSessionTests extends BaseTest {
                 "Expected API delete to succeed with 200/302, got HTTP " + deleteStatus);
 
         app.log("[Concurrency] Submitting orphaned configuration form in browser -> verifying 404 response...");
-        app.type("job_description_name", "Attempted save after job deletion");
-        app.click("job_saveBtn_css");
-        app.waitForPageToLoad();
+        app.jobConfig().enterDescription("Attempted save after job deletion");
+        app.jobConfig().clickSave();
 
         String pageSource = app.driver.getPageSource();
         String pageTitle = app.jobConfig().getTitle();

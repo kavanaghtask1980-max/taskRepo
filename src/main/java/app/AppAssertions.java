@@ -1,5 +1,6 @@
 package app;
 
+import org.openqa.selenium.By;
 import org.testng.Assert;
 
 import base.BaseEngine;
@@ -42,11 +43,11 @@ public class AppAssertions {
         );
     }
 
-    public void menuLinkVisible(String locatorKey, String linkLabel) {
+    public void menuLinkVisible(By linkLocator, String linkLabel) {
         engine.log("[Verify] Checking navigation link is visible: " + linkLabel);
         Assert.assertTrue(
-                dashboardPage.isMenuLinkDisplayed(locatorKey),
-                "Expected navigation link '" + linkLabel + "' (" + locatorKey + ") to be visible"
+                dashboardPage.isMenuLinkDisplayed(linkLocator),
+                "Expected navigation link '" + linkLabel + "' to be visible"
         );
     }
 
@@ -58,12 +59,11 @@ public class AppAssertions {
         );
     }
 
-        public void jobNotListedOnDashboard(String jobName) {
+    public void jobNotListedOnDashboard(String jobName) {
         engine.log("[Verify] Checking job is removed from Dashboard: " + jobName);
         Assert.assertFalse(
                 dashboardPage.isJobListed(jobName),
                 "Expected job '" + jobName + "' to be removed from Jenkins Dashboard"
         );
     }
-
 }

@@ -7,56 +7,54 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 
-import base.BaseEngine;
-
 public class DashboardPage extends BasePage {
 
-    public DashboardPage(BaseEngine engine) {
-        super(engine);
-    }
+    public static final By NEW_ITEM_LINK = By.cssSelector("span.task-icon-link");
+    public static final By MANAGE_JENKINS_LINK = By.cssSelector("a[href='/manage']");
 
-    public boolean isMenuLinkDisplayed(String locatorKey) {
-        return engine.isElementPresent(locatorKey) && engine.getElement(locatorKey).isDisplayed();
+    private static final By SEARCH_BUTTON = By.id("root-action-SearchAction");
+    private static final By SEARCH_INPUT = By.cssSelector("input[type='search']");
+    private static final By CONTEXT_MENU = By.cssSelector("div.jenkins-dropdown");
+
+    public boolean isMenuLinkDisplayed(By linkLocator) {
+        return isElementPresent(linkLocator) && getElement(linkLocator).isDisplayed();
     }
 
     public void search(String query) {
-        engine.log("Searching Jenkins for: " + query);
-        engine.click("dashboard_searchBtn_id");
-        engine.typeViaJsAndBlur("dashboard_searchInput_css", query);
-        WebElement searchInput = engine.getElement("dashboard_searchInput_css");
-        engine.wait(1);
+        click(SEARCH_BUTTON);
+        typeViaJsAndBlur(SEARCH_INPUT, query);
+        WebElement searchInput = getElement(SEARCH_INPUT);
+        pause(1);
         searchInput.sendKeys(Keys.ENTER);
-        engine.waitForPageToLoad();
+        waitForPageToLoad();
     }
 
     public boolean isJobListed(String jobName) {
-        engine.driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-        boolean found = !engine.driver.findElements(By.id("job_" + jobName)).isEmpty();
-        engine.driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
+        driver().manage().timeouts().implicitlyWait(Duration.ZERO);
+        boolean found = !driver().findElements(By.id("job_" + jobName)).isEmpty();
+        driver().manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
         return found;
     }
 
     public void openJobContextMenu(String jobName) {
-        engine.log("Opening dashboard dropdown menu for job: " + jobName);
-        WebElement jobRow = engine.driver.findElement(By.id("job_" + jobName));
+        WebElement jobRow = driver().findElement(By.id("job_" + jobName));
         WebElement jobLink = jobRow.findElement(By.cssSelector("a.jenkins-table__link"));
         WebElement chevron = jobRow.findElement(By.cssSelector("button.jenkins-menu-dropdown-chevron"));
-        engine.hover(jobLink);
+        hover(jobLink);
         chevron.click();
     }
 
     public void selectContextMenuOption(String menuOption) {
-        WebElement menu = engine.getElement("dashboard_contextMenu_css");
+        WebElement menu = getElement(CONTEXT_MENU);
         List<WebElement> items = menu.findElements(By.className("jenkins-dropdown__item"));
 
         for (WebElement item : items) {
             String optionText = item.getText();
-            engine.hover(item);
+            hover(item);
 
             if (optionText.contains(menuOption)) {
-                engine.log("Selected context menu option: " + optionText);
-                engine.jsClick(item);
-                engine.waitForPageToLoad();
+                jsClick(item);
+                waitForPageToLoad();
                 break;
             }
         }

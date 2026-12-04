@@ -5,41 +5,64 @@ import java.util.List;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 
-import base.BaseEngine;
-
 public class JobConfigPage extends BasePage {
 
-    public JobConfigPage(BaseEngine engine) {
-        super(engine);
-    }
+    private static final By DESCRIPTION_TEXTAREA = By.name("description");
+    private static final By SAVE_BUTTON = By.cssSelector("button[name='Submit']");
+    private static final By DELETE_LINK = By.cssSelector("a[data-url$='/doDelete']");
+    private static final By CONFIRM_DELETE_BUTTON = By.cssSelector("dialog button.jenkins-button--primary");
+
+    private static final By GIT_RADIO_LABEL = By.xpath("//label[normalize-space()='Git']");
+    private static final By GIT_URL_INPUT = By.name("_.url");
+    private static final By GIT_BRANCH_INPUT = By.name("_.name");
+    private static final By POLL_SCM_LABEL = By.xpath("//label[normalize-space()='Poll SCM']");
+    private static final By POLL_SCM_SCHEDULE_INPUT = By.name("_.scmpoll_spec");
+
+    private static final By ADD_BUILD_STEP_BUTTON = By.xpath("//button[contains(normalize-space(),'Add build step')]");
+    private static final By MAVEN_OPTION_BUTTON = By.xpath("//button[contains(normalize-space(),'Invoke top-level Maven targets')]");
+    private static final By MAVEN_GOALS_INPUT = By.name("_.targets");
+    private static final By MAVEN_ADVANCED_BUTTON = By.xpath("//div[contains(@descriptorid,'Maven')]//button[contains(normalize-space(),'Advanced')]");
+    private static final By MAVEN_POM_INPUT = By.name("_.pom");
+
+    private static final By ADD_POST_BUILD_BUTTON = By.xpath("//button[contains(normalize-space(),'Add post-build action')]");
+    private static final By ARCHIVE_OPTION_BUTTON = By.xpath("//button[contains(normalize-space(),'Archive the artifacts')]");
+    private static final By ARTIFACTS_INPUT = By.name("_.artifacts");
+
+    private final NewItemPage newItemPage = new NewItemPage();
 
     public void openJobConfigurePage(String jobName) {
         openRelativePath("job/" + jobName + "/configure");
     }
 
-    public void createFreestyleJob(String jobName, String description) {
-        engine.log("Creating Freestyle job: " + jobName);
-        openRelativePath("view/all/newJob");
-        engine.type("newItem_nameInput_css", jobName);
-        engine.click("newItem_freestyleCard_xpath");
-        engine.click("newItem_okBtn_id");
-        engine.waitForPageToLoad();
+    public void enterDescription(String text) {
+        type(DESCRIPTION_TEXTAREA, text);
+    }
 
-        engine.type("job_description_name", description);
-        engine.click("job_saveBtn_css");
-        engine.waitForPageToLoad();
+    public void clickSave() {
+        click(SAVE_BUTTON);
+        waitForPageToLoad();
+    }
+
+    public void createFreestyleJob(String jobName, String description) {
+        newItemPage.startFreestyleJob(jobName);
+        enterDescription(description);
+        clickSave();
+    }
+
+    public void createFreestyleJobViaJs(String jobName, String description) {
+        newItemPage.startFreestyleJobViaJs(jobName);
+        enterDescription(description);
+        clickSave();
     }
 
     public void deleteCurrentJob() {
-        engine.log("Deleting current Jenkins job...");
-        engine.click("job_deleteLink_css");
-        engine.click("job_confirmDeleteBtn_css");
-        engine.waitForPageToLoad();
+        click(DELETE_LINK);
+        click(CONFIRM_DELETE_BUTTON);
+        waitForPageToLoad();
     }
 
     public void seedFreestyleJobIfMissing(String jobName, String description, DashboardPage dashboard) {
         if (dashboard.isJobListed(jobName)) {
-            engine.log("Seed job already exists, skipping creation: " + jobName);
             return;
         }
         createFreestyleJob(jobName, description);
@@ -47,20 +70,18 @@ public class JobConfigPage extends BasePage {
     }
 
     public void openBuildHistoryMenu(String buildNumber) {
-        engine.log("Opening build history menu for build #" + buildNumber);
-        WebElement buildContainer = engine.driver.findElement(By.cssSelector("div.app-builds-container__items"));
+        WebElement buildContainer = driver().findElement(By.cssSelector("div.app-builds-container__items"));
         List<WebElement> buildButtons = buildContainer.findElements(By.cssSelector("button.jenkins-card__reveal.jenkins-jumplist-link"));
         List<WebElement> buildLinks = buildContainer.findElements(By.cssSelector("a.app-builds-container__item__inner__link"));
 
         for (int i = 1; i < buildButtons.size(); i++) {
             String href = buildLinks.get(i).getAttribute("href");
             WebElement button = buildButtons.get(i);
-            engine.hover(button);
+            hover(button);
 
             if (href != null && href.contains(buildNumber)) {
-                engine.jsClick(button);
-                engine.waitForPageToLoad();
-                engine.takeScreenShot();
+                jsClick(button);
+                waitForPageToLoad();
                 break;
             }
         }
@@ -76,93 +97,51 @@ public class JobConfigPage extends BasePage {
             String mavenGoals,
             String artifactPattern) {
 
-        engine.log("Creating fully configured CI Freestyle job: " + jobName);
-        openRelativePath("view/all/newJob");
-        engine.type("newItem_nameInput_css", jobName);
-        engine.click("newItem_freestyleCard_xpath");
-        engine.click("newItem_okBtn_id");
-        engine.waitForPageToLoad();
+        newItemPage.startFreestyleJob(jobName);
+        enterDescription(description);
+        configureGitScm(gitUrl, branch);
+        configurePollScmTrigger(pollSchedule);
+        configureMavenBuildStep(pomPath, mavenGoals);
+        configureArtifactArchiving(artifactPattern);
+        clickSave();
+    }
 
-        // 1. General Description
-        engine.type("job_description_name", description);
+    private void configureGitScm(String gitUrl, String branch) {
+        jsClick(driver().findElement(GIT_RADIO_LABEL));
+        pause(1);
 
-        // 2. Source Code Management -> Git
-        WebElement gitRadio = engine.driver.findElement(By.xpath("//label[normalize-space()='Git']"));
-        engine.jsClick(gitRadio);
-        engine.wait(1);
-
-        WebElement repoInput = engine.driver.findElements(By.name("_.url")).stream()
+        WebElement repoInput = driver().findElements(GIT_URL_INPUT).stream()
                 .filter(WebElement::isDisplayed)
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Visible Git Repository URL input not found"));
         repoInput.clear();
         repoInput.sendKeys(gitUrl);
 
-        WebElement branchInput = engine.driver.findElements(By.name("_.name")).stream()
+        WebElement branchInput = driver().findElements(GIT_BRANCH_INPUT).stream()
                 .filter(WebElement::isDisplayed)
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Visible Git Branch Specifier input not found"));
         branchInput.clear();
         branchInput.sendKeys(branch);
-
-        // 3. Build Triggers -> Poll SCM
-        WebElement pollCheckbox = engine.driver.findElement(By.xpath("//label[normalize-space()='Poll SCM']"));
-        engine.jsClick(pollCheckbox);
-        WebElement scheduleBox = engine.driver.findElement(By.name("_.scmpoll_spec"));
-        scheduleBox.clear();
-        scheduleBox.sendKeys(pollSchedule);
-
-        // 4. Build Steps -> Invoke top-level Maven targets
-        WebElement addBuildStepBtn = engine.driver.findElement(
-                By.xpath("//button[contains(normalize-space(),'Add build step')]")
-        );
-        engine.jsClick(addBuildStepBtn);
-        WebElement mavenOption = engine.driver.findElement(
-                By.xpath("//button[contains(normalize-space(),'Invoke top-level Maven targets')]")
-        );
-        engine.jsClick(mavenOption);
-
-        WebElement goalsInput = engine.driver.findElement(By.name("_.targets"));
-        goalsInput.clear();
-        goalsInput.sendKeys(mavenGoals);
-
-        WebElement advancedBtn = engine.driver.findElement(
-                By.xpath("//div[contains(@descriptorid,'Maven')]//button[contains(normalize-space(),'Advanced')]")
-        );
-        engine.jsClick(advancedBtn);
-
-        WebElement pomInput = engine.driver.findElement(By.name("_.pom"));
-        pomInput.clear();
-        pomInput.sendKeys(pomPath);
-
-        // 5. Post-build Actions -> Archive the artifacts
-        WebElement addPostBuildBtn = engine.driver.findElement(
-                By.xpath("//button[contains(normalize-space(),'Add post-build action')]")
-        );
-        engine.jsClick(addPostBuildBtn);
-        WebElement archiveOption = engine.driver.findElement(
-                By.xpath("//button[contains(normalize-space(),'Archive the artifacts')]")
-        );
-        engine.jsClick(archiveOption);
-
-        WebElement artifactsInput = engine.driver.findElement(By.name("_.artifacts"));
-        artifactsInput.clear();
-        artifactsInput.sendKeys(artifactPattern);
-
-        // 6. Save Job
-        engine.click("job_saveBtn_css");
-        engine.waitForPageToLoad();
     }
 
-    public void createFreestyleJobViaJs(String jobName, String description) {
-        engine.log("Creating Freestyle job (JS UTF-8/Emoji): " + jobName);
-        openRelativePath("view/all/newJob");
-        engine.typeViaJsAndBlur("newItem_nameInput_css", jobName);
-        engine.click("newItem_freestyleCard_xpath");
-        engine.click("newItem_okBtn_id");
-        engine.waitForPageToLoad();
-        engine.type("job_description_name", description);
-        engine.click("job_saveBtn_css");
-        engine.waitForPageToLoad();
+    private void configurePollScmTrigger(String pollSchedule) {
+        jsClick(driver().findElement(POLL_SCM_LABEL));
+        type(POLL_SCM_SCHEDULE_INPUT, pollSchedule);
+    }
+
+    private void configureMavenBuildStep(String pomPath, String mavenGoals) {
+        jsClick(driver().findElement(ADD_BUILD_STEP_BUTTON));
+        jsClick(driver().findElement(MAVEN_OPTION_BUTTON));
+        type(MAVEN_GOALS_INPUT, mavenGoals);
+
+        jsClick(driver().findElement(MAVEN_ADVANCED_BUTTON));
+        type(MAVEN_POM_INPUT, pomPath);
+    }
+
+    private void configureArtifactArchiving(String artifactPattern) {
+        jsClick(driver().findElement(ADD_POST_BUILD_BUTTON));
+        jsClick(driver().findElement(ARCHIVE_OPTION_BUTTON));
+        type(ARTIFACTS_INPUT, artifactPattern);
     }
 }

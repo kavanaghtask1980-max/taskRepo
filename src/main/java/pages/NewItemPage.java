@@ -1,37 +1,52 @@
 package pages;
 
-import base.BaseEngine;
+import org.openqa.selenium.By;
 
 public class NewItemPage extends BasePage {
 
-    public NewItemPage(BaseEngine engine) {
-        super(engine);
-    }
+    private static final By NAME_INPUT = By.id("name");
+    private static final By FREESTYLE_CARD = By.cssSelector("li.hudson_model_FreeStyleProject");
+    private static final By OK_BUTTON = By.id("ok-button");
+    private static final By VALIDATION_ERROR = By.cssSelector("#itemname-invalid, #itemname-required");
 
     public void open() {
         openRelativePath("view/all/newJob");
     }
 
     public boolean isOkButtonEnabled() {
-        return engine.getElement("newItem_okBtn_id").isEnabled();
+        return getElement(OK_BUTTON).isEnabled();
     }
 
     public void enterNameOnly(String jobName) {
-        engine.typeAndBlur("newItem_nameInput_css", jobName);
+        typeAndBlur(NAME_INPUT, jobName);
     }
 
     public void enterNameAndSelectFreestyle(String jobName) {
         enterNameOnly(jobName);
-        engine.click("newItem_freestyleCard_xpath");
+        click(FREESTYLE_CARD);
     }
 
     public void enterNameViaJsAndSelectFreestyle(String jobName) {
-        engine.typeViaJsAndBlur("newItem_nameInput_css", jobName);
-        engine.click("newItem_freestyleCard_xpath");
+        typeViaJsAndBlur(NAME_INPUT, jobName);
+        click(FREESTYLE_CARD);
     }
 
     public String enterNameSelectFreestyleAndGetError(String jobName) {
         enterNameAndSelectFreestyle(jobName);
-        return engine.getNonEmptyText("newItem_validationError_xpath");
+        return getNonEmptyText(VALIDATION_ERROR);
+    }
+
+    public void startFreestyleJob(String jobName) {
+        open();
+        enterNameAndSelectFreestyle(jobName);
+        click(OK_BUTTON);
+        waitForPageToLoad();
+    }
+
+    public void startFreestyleJobViaJs(String jobName) {
+        open();
+        enterNameViaJsAndSelectFreestyle(jobName);
+        click(OK_BUTTON);
+        waitForPageToLoad();
     }
 }

@@ -10,25 +10,13 @@ import pages.NewItemPage;
 
 public class JenkinsApp extends BaseEngine {
 
-    private final LoginPage loginPage;
-    private final DashboardPage dashboardPage;
-    private final NewItemPage newItemPage;
-    private final JobConfigPage jobConfigPage;
-    private final ApiActions apiActions;
-    private final AppAssertions appAssertions;
-    private final AccessibilityAuditor accessibilityAuditor;
-
-    public JenkinsApp() {
-        this.loginPage = new LoginPage(this);
-        this.dashboardPage = new DashboardPage(this);
-        this.newItemPage = new NewItemPage(this);
-        this.jobConfigPage = new JobConfigPage(this);
-        this.apiActions = new ApiActions(this);
-        this.appAssertions = new AppAssertions(this, dashboardPage, apiActions);
-        this.accessibilityAuditor = new AccessibilityAuditor(this);
-    }
-
-    // --- Page Object Accessors (1:1 Mirror of Application Views) ---
+    private final LoginPage loginPage = new LoginPage();
+    private final DashboardPage dashboardPage = new DashboardPage();
+    private final NewItemPage newItemPage = new NewItemPage();
+    private final JobConfigPage jobConfigPage = new JobConfigPage();
+    private final ApiActions apiActions = new ApiActions(this);
+    private final AppAssertions appAssertions = new AppAssertions(this, dashboardPage, apiActions);
+    private final AccessibilityAuditor accessibilityAuditor = new AccessibilityAuditor(this);
 
     public LoginPage login() { return loginPage; }
 
@@ -37,8 +25,6 @@ public class JenkinsApp extends BaseEngine {
     public NewItemPage newItem() { return newItemPage; }
 
     public JobConfigPage jobConfig() { return jobConfigPage; }
-
-    // --- Service & Cross-Cutting Delegates (SRP) ---
 
     public ApiActions api() { return apiActions; }
 

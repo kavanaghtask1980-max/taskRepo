@@ -5,6 +5,7 @@ import org.testng.annotations.Test;
 
 import base.BaseTest;
 import data.JsonDataProvider;
+import pages.DashboardPage;
 
 public class JenkinsSmokeTests extends BaseTest {
 
@@ -20,7 +21,7 @@ public class JenkinsSmokeTests extends BaseTest {
     public void verifyDashboardAndPrimaryNavigation() {
         app.login().openAndLoginIfNeeded("url");
         app.verify().titleContains("Dashboard");
-        app.verify().menuLinkVisible("dashboard_newItem_css", "New Item");
-        app.verify().menuLinkVisible("dashboard_manageJenkins_css", "Manage Jenkins");
+        app.verify().menuLinkVisible(DashboardPage.NEW_ITEM_LINK, "New Item");
+        app.verify().menuLinkVisible(DashboardPage.MANAGE_JENKINS_LINK, "Manage Jenkins");
     }
 }

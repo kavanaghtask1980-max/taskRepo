@@ -6,39 +6,32 @@ import java.util.List;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 
-import base.BaseEngine;
 import config.ConfigManager;
 
 public class LoginPage extends BasePage {
 
-    public LoginPage(BaseEngine engine) {
-        super(engine);
-    }
+    private static final By HEADER_SIGN_IN_LINK = By.cssSelector("a[href*='/login']");
+    private static final By USERNAME_INPUT = By.id("j_username");
+    private static final By PASSWORD_INPUT = By.id("j_password");
+    private static final By SUBMIT_BUTTON = By.cssSelector("button.jenkins-button--primary");
 
     public void openAndLoginIfNeeded(String urlKey) {
-        engine.log("Navigating to " + urlKey);
-        engine.driver.get(ConfigManager.getEnv(urlKey));
-        engine.log("Page Title => " + getTitle());
+        driver().get(ConfigManager.getEnv(urlKey));
 
-        // Anonymous users in Jenkins 2.5xx see the Dashboard with a 'Sign in' link in the header
-        engine.driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-        List<WebElement> signInLinks = engine.driver.findElements(By.cssSelector("a[href*='/login']"));
-        engine.driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
+        driver().manage().timeouts().implicitlyWait(Duration.ZERO);
+        List<WebElement> signInLinks = driver().findElements(HEADER_SIGN_IN_LINK);
+        driver().manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
 
         if (!signInLinks.isEmpty() && signInLinks.get(0).isDisplayed()) {
-            engine.log("Sign-in link detected on header - opening login form...");
             signInLinks.get(0).click();
-            engine.waitForPageToLoad();
+            waitForPageToLoad();
         }
 
-        if (engine.isElementPresent("login_username_id")) {
-            engine.log("Login screen detected - signing in...");
-            engine.type("login_username_id", ConfigManager.getEnv("jenkinsUser"));
-            engine.type("login_password_id", ConfigManager.getEnv("jenkinsPass"));
-            engine.click("login_submit_css");
-            engine.waitForPageToLoad();
-        } else {
-            engine.log("Already logged in.");
+        if (isElementPresent(USERNAME_INPUT)) {
+            type(USERNAME_INPUT, ConfigManager.getEnv("jenkinsUser"));
+            type(PASSWORD_INPUT, ConfigManager.getEnv("jenkinsPass"));
+            click(SUBMIT_BUTTON);
+            waitForPageToLoad();
         }
     }
 }
