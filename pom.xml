@@ -20,7 +20,7 @@
 
         <!-- Default Execution Flags (Override any of these via -Dflag=value on CLI) -->
         <env>qa</env>
-        <browser>Edge</browser>
+        <browser></browser>
         <device></device>
         <headless>N</headless>
         <grid_run>N</grid_run>

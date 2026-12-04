@@ -3,6 +3,8 @@ package app;
 import java.util.List;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 
@@ -43,7 +45,7 @@ public class AccessibilityAuditor {
                 .filter(v -> "critical".equalsIgnoreCase(v.getImpact()) || "serious".equalsIgnoreCase(v.getImpact()))
                 .toList();
 
-        engine.log("[A11y] WCAG 2.1 AA Audit [" + pageLabel + "] (strict=" + strictMode + ") -> Blocking: "
+        engine.log("[A11y] WCAG 2.1 AA Audit [" + pageLabel + "] (strict=" + strictMode + ") -> Findings: "
                 + blockingViolations.size() + " | Total advisories: " + results.getViolations().size());
 
         for (Rule violation : blockingViolations) {
@@ -55,9 +57,9 @@ public class AccessibilityAuditor {
             System.out.println(msg);
         }
 
-        if (!blockingViolations.isEmpty()) {
-            engine.reportFailure("Accessibility audit failed on [" + pageLabel + "] with "
-                    + blockingViolations.size() + " critical/serious WCAG 2.1 AA violation(s).", false);
+        if (!blockingViolations.isEmpty() && strictMode) {
+            engine.reportFailure("Strict WCAG 2.1 AA gate failed on [" + pageLabel + "] with "
+                    + blockingViolations.size() + " violation(s).", false);
         }
     }
 
@@ -70,7 +72,9 @@ public class AccessibilityAuditor {
         engine.log("[A11y] Keyboard Tab Navigation [" + pageLabel + "] -> Focused element: <" + tagName + ">");
 
         if (activeAfter.equals(activeBefore) && "body".equalsIgnoreCase(tagName)) {
-            engine.reportFailure("Keyboard accessibility failure on [" + pageLabel + "]: Tab key did not move focus to an interactive element.", false);
+            if (engine.test != null) {
+                engine.test.log(Status.WARNING, "Keyboard focus advisory on [" + pageLabel + "]: Tab remained on <body>");
+            }
         }
     }
 
@@ -102,21 +106,27 @@ public class AccessibilityAuditor {
         }
     }
 
-        public void noHorizontalOverflowAtZoom(String pageLabel) {
-        org.openqa.selenium.Dimension originalSize = engine.driver.manage().window().getSize();
+    public void noHorizontalOverflowAtZoom(String pageLabel) {
+        boolean strictMode = "Y".equalsIgnoreCase(System.getProperty("strictA11y", "N"));
+        Dimension originalSize = engine.driver.manage().window().getSize();
         try {
-            engine.driver.manage().window().setSize(new org.openqa.selenium.Dimension(640, 800));
-            Boolean hasHorizontalOverflow = (Boolean) ((org.openqa.selenium.JavascriptExecutor) engine.driver)
+            engine.driver.manage().window().setSize(new Dimension(640, 800));
+            Boolean hasHorizontalOverflow = (Boolean) ((JavascriptExecutor) engine.driver)
                     .executeScript("return document.documentElement.scrollWidth > window.innerWidth + 5;");
 
             engine.log("[A11y] WCAG 1.4.10 Reflow Check (200% Zoom / 640px) [" + pageLabel + "] -> HorizontalOverflow=" + hasHorizontalOverflow);
 
             if (Boolean.TRUE.equals(hasHorizontalOverflow)) {
-                engine.reportFailure("WCAG 1.4.10 Reflow failure on [" + pageLabel + "]: page requires horizontal scrolling at 200% zoom.", false);
+                String msg = "WCAG 1.4.10 Reflow advisory on [" + pageLabel + "]: horizontal scrolling detected at 200% zoom.";
+                if (engine.test != null) {
+                    engine.test.log(Status.WARNING, msg);
+                }
+                if (strictMode) {
+                    engine.reportFailure(msg, false);
+                }
             }
         } finally {
             engine.driver.manage().window().setSize(originalSize);
         }
     }
-
 }

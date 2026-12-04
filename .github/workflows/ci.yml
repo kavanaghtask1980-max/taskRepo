@@ -112,7 +112,7 @@ jobs:
         run: |
           SELECTED_SUITE="${{ inputs.suite || 'all' }}"
           STRICT_A11Y="${{ inputs.strictA11y || 'N' }}"
-          COMMON_FLAGS="-Dbrowser=Chrome -Dgrid_run=Y -Dheadless=Y -Durl=${SUT_URL} -DstrictA11y=${STRICT_A11Y}"
+          COMMON_FLAGS="-Dbrowser=Chrome -Dgrid_run=Y -Dheadless=N -Durl=${SUT_URL} -DstrictA11y=${STRICT_A11Y}"
 
           if [ "$SELECTED_SUITE" = "all" ]; then
             mvn test $COMMON_FLAGS
@@ -214,7 +214,7 @@ jobs:
       - name: Execute 3-Browser Concurrent Grid Suite
         run: |
           STRICT_A11Y="${{ inputs.strictA11y || 'N' }}"
-          mvn test -Pparallel-grid -Dgrid_run=Y -Dheadless=Y -Durl=${SUT_URL} -DstrictA11y=${STRICT_A11Y}
+          mvn test -Pparallel-grid -Dgrid_run=Y -Dheadless=N -Durl=${SUT_URL} -DstrictA11y=${STRICT_A11Y}
 
       - name: Finalize All 3 Browser MP4 Videos
         if: always()
