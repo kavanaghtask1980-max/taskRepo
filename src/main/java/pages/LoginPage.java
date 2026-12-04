@@ -9,20 +9,18 @@ import org.openqa.selenium.WebElement;
 import base.BaseEngine;
 import config.ConfigManager;
 
-public class LoginPage {
-
-    private final BaseEngine engine;
+public class LoginPage extends BasePage {
 
     public LoginPage(BaseEngine engine) {
-        this.engine = engine;
+        super(engine);
     }
 
     public void openAndLoginIfNeeded(String urlKey) {
         engine.log("Navigating to " + urlKey);
         engine.driver.get(ConfigManager.getEnv(urlKey));
-        engine.log("Page Title => " + engine.driver.getTitle());
+        engine.log("Page Title => " + getTitle());
 
-        // In Jenkins 2.5xx, anonymous users can see Dashboard with a 'Sign in' link in the header
+        // Anonymous users in Jenkins 2.5xx see the Dashboard with a 'Sign in' link in the header
         engine.driver.manage().timeouts().implicitlyWait(Duration.ZERO);
         List<WebElement> signInLinks = engine.driver.findElements(By.cssSelector("a[href*='/login']"));
         engine.driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
@@ -35,9 +33,9 @@ public class LoginPage {
 
         if (engine.isElementPresent("login_username_id")) {
             engine.log("Login screen detected - signing in...");
-            engine.getElement("login_username_id").sendKeys(ConfigManager.getEnv("jenkinsUser"));
-            engine.getElement("login_password_id").sendKeys(ConfigManager.getEnv("jenkinsPass"));
-            engine.getElement("login_submit_css").click();
+            engine.type("login_username_id", ConfigManager.getEnv("jenkinsUser"));
+            engine.type("login_password_id", ConfigManager.getEnv("jenkinsPass"));
+            engine.click("login_submit_css");
             engine.waitForPageToLoad();
         } else {
             engine.log("Already logged in.");

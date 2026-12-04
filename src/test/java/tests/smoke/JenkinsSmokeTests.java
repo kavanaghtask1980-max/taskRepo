@@ -18,7 +18,7 @@ public class JenkinsSmokeTests extends BaseTest {
     @Test(priority = 2, groups = {"smoke"},
           description = "[JEN-SMK-002] Verify authenticated Jenkins dashboard loads with core navigation")
     public void verifyDashboardAndPrimaryNavigation() {
-        app.navigate("url");
+        app.login().openAndLoginIfNeeded("url");
         app.verify().titleContains("Dashboard");
         app.verify().menuLinkVisible("dashboard_newItem_css", "New Item");
         app.verify().menuLinkVisible("dashboard_manageJenkins_css", "Manage Jenkins");

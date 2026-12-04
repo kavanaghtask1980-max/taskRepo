@@ -35,9 +35,9 @@ public class CiJobProvisioningTests extends BaseTest {
         int wiped = app.api().wipeAllJobs();
         app.log("[Regression] Vanilla reset complete. Removed " + wiped + " existing jobs.");
 
-        app.navigate("url");
+        app.login().openAndLoginIfNeeded("url");
 
-        app.createConfiguredCiJob(
+        app.jobConfig().createConfiguredCiJob(
                 jobName, description, gitUrl, branch, pollSchedule, pomPath, mavenGoals, artifactPattern
         );
 

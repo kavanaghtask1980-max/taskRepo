@@ -4,7 +4,6 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import base.BaseTest;
-import config.ConfigManager;
 
 public class ConcurrencyAndSessionTests extends BaseTest {
 
@@ -12,18 +11,13 @@ public class ConcurrencyAndSessionTests extends BaseTest {
           description = "[JEN-CON-001] Concurrency: deleting a job via API while its configuration form is open in UI returns clean 404")
     public void verifyConcurrentDeleteDuringConfigurationEdit() {
         String targetJob = "concurrent-edit-target";
-        String baseUrl = ConfigManager.getEnv("url");
-        if (!baseUrl.endsWith("/")) {
-            baseUrl += "/";
-        }
 
         app.log("[Concurrency] Creating target job via API: " + targetJob);
         int createStatus = app.api().createFreestyleJob(targetJob, "Target job for concurrent deletion test");
         Assert.assertEquals(createStatus, 200, "Expected API job setup to return HTTP 200");
 
         app.log("[Concurrency] Opening configuration page in browser for: " + targetJob);
-        app.driver.get(baseUrl + "job/" + targetJob + "/configure");
-        app.waitForPageToLoad();
+        app.jobConfig().openJobConfigurePage(targetJob);
         app.verify().titleContains(targetJob);
 
         app.log("[Concurrency] Deleting '" + targetJob + "' via API while browser form remains open...");
@@ -37,7 +31,7 @@ public class ConcurrencyAndSessionTests extends BaseTest {
         app.waitForPageToLoad();
 
         String pageSource = app.driver.getPageSource();
-        String pageTitle = app.getPageTitle();
+        String pageTitle = app.jobConfig().getTitle();
         app.log("[Concurrency] Post-submit page title => '" + pageTitle + "'");
 
         Assert.assertFalse(pageSource.contains("Oops! A problem occurred") || pageTitle.contains("500"),
@@ -68,13 +62,13 @@ public class ConcurrencyAndSessionTests extends BaseTest {
     @Test(priority = 5, groups = {"regression", "negative"},
           description = "[JEN-CON-003] Session management: clearing active session cookies mid-session redirects to login")
     public void verifySessionCookieExpiryRedirectsToLogin() {
-        app.navigate("url");
+        app.login().openAndLoginIfNeeded("url");
         app.log("[Session] Clearing active browser cookies to simulate session expiry...");
         app.driver.manage().deleteAllCookies();
 
-        app.openNewItemPage();
+        app.newItem().open();
         app.verify().titleContains("Sign in");
 
-        app.navigate("url");
+        app.login().openAndLoginIfNeeded("url");
     }
 }

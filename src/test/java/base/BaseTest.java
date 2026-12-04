@@ -64,7 +64,7 @@ public class BaseTest {
         context.setAttribute("test", test);
 
         app.openBrowser(targetBrowser);
-        app.navigate("url");
+        app.login().openAndLoginIfNeeded("url");
     }
 
     @BeforeMethod(alwaysRun = true)

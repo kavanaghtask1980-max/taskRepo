@@ -6,44 +6,34 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 
 import base.BaseEngine;
-import config.ConfigManager;
 
-public class JobConfigPage {
-
-    private final BaseEngine engine;
+public class JobConfigPage extends BasePage {
 
     public JobConfigPage(BaseEngine engine) {
-        this.engine = engine;
+        super(engine);
     }
 
-    private void openNewItemView() {
-        String baseUrl = ConfigManager.getEnv("url");
-        if (!baseUrl.endsWith("/")) {
-            baseUrl += "/";
-        }
-        engine.driver.get(baseUrl + "view/all/newJob");
-        engine.waitForPageToLoad();
+    public void openJobConfigurePage(String jobName) {
+        openRelativePath("job/" + jobName + "/configure");
     }
 
     public void createFreestyleJob(String jobName, String description) {
         engine.log("Creating Freestyle job: " + jobName);
-        openNewItemView();
-        engine.getElement("newItem_nameInput_css").sendKeys(jobName);
-        engine.getElement("newItem_freestyleCard_xpath").click();
-        engine.getElement("newItem_okBtn_id").click();
+        openRelativePath("view/all/newJob");
+        engine.type("newItem_nameInput_css", jobName);
+        engine.click("newItem_freestyleCard_xpath");
+        engine.click("newItem_okBtn_id");
         engine.waitForPageToLoad();
 
-        WebElement descBox = engine.getElement("job_description_name");
-        descBox.clear();
-        descBox.sendKeys(description);
-        engine.getElement("job_saveBtn_css").click();
+        engine.type("job_description_name", description);
+        engine.click("job_saveBtn_css");
         engine.waitForPageToLoad();
     }
 
     public void deleteCurrentJob() {
         engine.log("Deleting current Jenkins job...");
-        engine.getElement("job_deleteLink_css").click();
-        engine.getElement("job_confirmDeleteBtn_css").click();
+        engine.click("job_deleteLink_css");
+        engine.click("job_confirmDeleteBtn_css");
         engine.waitForPageToLoad();
     }
 
@@ -53,8 +43,7 @@ public class JobConfigPage {
             return;
         }
         createFreestyleJob(jobName, description);
-        engine.driver.get(ConfigManager.getEnv("url"));
-        engine.waitForPageToLoad();
+        openRelativePath("");
     }
 
     public void openBuildHistoryMenu(String buildNumber) {
@@ -88,16 +77,14 @@ public class JobConfigPage {
             String artifactPattern) {
 
         engine.log("Creating fully configured CI Freestyle job: " + jobName);
-        openNewItemView();
-        engine.getElement("newItem_nameInput_css").sendKeys(jobName);
-        engine.getElement("newItem_freestyleCard_xpath").click();
-        engine.getElement("newItem_okBtn_id").click();
+        openRelativePath("view/all/newJob");
+        engine.type("newItem_nameInput_css", jobName);
+        engine.click("newItem_freestyleCard_xpath");
+        engine.click("newItem_okBtn_id");
         engine.waitForPageToLoad();
 
         // 1. General Description
-        WebElement descBox = engine.getElement("job_description_name");
-        descBox.clear();
-        descBox.sendKeys(description);
+        engine.type("job_description_name", description);
 
         // 2. Source Code Management -> Git
         WebElement gitRadio = engine.driver.findElement(By.xpath("//label[normalize-space()='Git']"));
@@ -163,13 +150,13 @@ public class JobConfigPage {
         artifactsInput.sendKeys(artifactPattern);
 
         // 6. Save Job
-        engine.getElement("job_saveBtn_css").click();
+        engine.click("job_saveBtn_css");
         engine.waitForPageToLoad();
     }
 
     public void createFreestyleJobViaJs(String jobName, String description) {
         engine.log("Creating Freestyle job (JS UTF-8/Emoji): " + jobName);
-        openNewItemView();
+        openRelativePath("view/all/newJob");
         engine.typeViaJsAndBlur("newItem_nameInput_css", jobName);
         engine.click("newItem_freestyleCard_xpath");
         engine.click("newItem_okBtn_id");

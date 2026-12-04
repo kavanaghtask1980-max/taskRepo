@@ -14,8 +14,8 @@ public class JenkinsSanityTests extends BaseTest {
     public void verifyGlobalSearchFindsSeededJob(JSONObject seedData) {
         String targetJob = (String) seedData.get("jobName");
 
-        app.navigate("url");
-        app.searchJenkins(targetJob);
+        app.login().openAndLoginIfNeeded("url");
+        app.dashboard().search(targetJob);
         app.verify().titleContains(targetJob);
     }
 }

@@ -38,32 +38,32 @@ public class NegativeValidationTests extends BaseTest {
         switch (category) {
             case "BOUNDARY_DISABLED" -> {
                 app.log("[Negative] Boundary dataset [" + label + "] => '" + jobName + "'");
-                app.openNewItemPage();
-                app.enterNewItemNameAndSelectFreestyle(jobName);
+                app.newItem().open();
+                app.newItem().enterNameAndSelectFreestyle(jobName);
                 Assert.assertFalse(
-                        app.isNewItemOkEnabled(),
+                        app.newItem().isOkButtonEnabled(),
                         "Expected OK button to remain disabled for boundary input [" + label + "]"
                 );
             }
             case "STATE_NO_TYPE" -> {
                 app.log("[Negative] State transition dataset [" + label + "] => '" + jobName + "'");
-                app.openNewItemPage();
-                app.enterNewItemNameOnly(jobName);
+                app.newItem().open();
+                app.newItem().enterNameOnly(jobName);
                 Assert.assertFalse(
-                        app.isNewItemOkEnabled(),
+                        app.newItem().isOkButtonEnabled(),
                         "Expected OK button to remain disabled when no project type is selected"
                 );
             }
             case "INVALID_CHAR" -> {
                 app.log("[Negative] Security/character dataset [" + label + "] => '" + jobName + "'");
-                app.openNewItemPage();
-                String actualError = app.enterNewItemNameAndGetValidationError(jobName);
+                app.newItem().open();
+                String actualError = app.newItem().enterNameSelectFreestyleAndGetError(jobName);
                 Assert.assertTrue(
                         actualError.contains(expectedError),
                         "Expected validation error '" + expectedError + "' for [" + label + "], got: " + actualError
                 );
                 Assert.assertFalse(
-                        app.isNewItemOkEnabled(),
+                        app.newItem().isOkButtonEnabled(),
                         "Expected OK button to be disabled for invalid input [" + label + "]"
                 );
             }
@@ -76,17 +76,17 @@ public class NegativeValidationTests extends BaseTest {
     private void executeUtf8RoundTrip(String label, String isolatedJobName, boolean useJsInput) {
         app.log("[Negative] UTF-8 round-trip [" + label + "] => '" + isolatedJobName + "'");
         if (useJsInput) {
-            app.createFreestyleJobViaJs(isolatedJobName, "Automated 4-byte emoji UTF-8 round-trip verification");
+            app.jobConfig().createFreestyleJobViaJs(isolatedJobName, "Automated 4-byte emoji UTF-8 round-trip verification");
         } else {
-            app.createFreestyleJob(isolatedJobName, "Automated multi-byte UTF-8 round-trip verification");
+            app.jobConfig().createFreestyleJob(isolatedJobName, "Automated multi-byte UTF-8 round-trip verification");
         }
 
         app.verify().titleContains(isolatedJobName);
         app.verify().jobExistsViaApi(isolatedJobName);
 
-        app.navigate("url");
-        app.searchJenkins(isolatedJobName);
-        app.deleteCurrentJob();
+        app.login().openAndLoginIfNeeded("url");
+        app.dashboard().search(isolatedJobName);
+        app.jobConfig().deleteCurrentJob();
         app.verify().jobDoesNotExistViaApi(isolatedJobName);
     }
 }

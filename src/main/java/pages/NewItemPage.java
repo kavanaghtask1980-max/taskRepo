@@ -1,19 +1,15 @@
 package pages;
 
 import base.BaseEngine;
-import config.ConfigManager;
 
-public class NewItemPage {
-
-    private final BaseEngine engine;
+public class NewItemPage extends BasePage {
 
     public NewItemPage(BaseEngine engine) {
-        this.engine = engine;
+        super(engine);
     }
 
     public void open() {
-        engine.driver.get(ConfigManager.getEnv("url") + "view/all/newJob");
-        engine.waitForPageToLoad();
+        openRelativePath("view/all/newJob");
     }
 
     public boolean isOkButtonEnabled() {

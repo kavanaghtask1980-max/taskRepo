@@ -23,11 +23,11 @@ public class JobLifecycleTests extends BaseTest {
 
         app.log("[Regression] Executing dataset [" + testName + "] -> Job: " + dynamicJobName);
 
-        app.createFreestyleJob(dynamicJobName, description);
+        app.jobConfig().createFreestyleJob(dynamicJobName, description);
         app.verify().titleContains(dynamicJobName);
         app.verify().jobExistsViaApi(dynamicJobName);
 
-        app.deleteCurrentJob();
+        app.jobConfig().deleteCurrentJob();
         app.verify().jobNotListedOnDashboard(dynamicJobName);
         app.verify().jobDoesNotExistViaApi(dynamicJobName);
     }

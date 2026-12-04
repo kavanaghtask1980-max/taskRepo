@@ -9,12 +9,10 @@ import org.openqa.selenium.WebElement;
 
 import base.BaseEngine;
 
-public class DashboardPage {
-
-    private final BaseEngine engine;
+public class DashboardPage extends BasePage {
 
     public DashboardPage(BaseEngine engine) {
-        this.engine = engine;
+        super(engine);
     }
 
     public boolean isMenuLinkDisplayed(String locatorKey) {
@@ -23,7 +21,7 @@ public class DashboardPage {
 
     public void search(String query) {
         engine.log("Searching Jenkins for: " + query);
-        engine.getElement("dashboard_searchBtn_id").click();
+        engine.click("dashboard_searchBtn_id");
         engine.typeViaJsAndBlur("dashboard_searchInput_css", query);
         WebElement searchInput = engine.getElement("dashboard_searchInput_css");
         engine.wait(1);
@@ -46,7 +44,6 @@ public class DashboardPage {
         engine.hover(jobLink);
         chevron.click();
     }
-
 
     public void selectContextMenuOption(String menuOption) {
         WebElement menu = engine.getElement("dashboard_contextMenu_css");
