@@ -73,14 +73,16 @@ public abstract class BasePage {
         }
     }
 
-    protected void click(By locator) {
+    protected boolean isElementDisplayed(By by) {
+        Duration previousTimeout = driver().manage().timeouts().getImplicitWaitTimeout();
         try {
-            getElement(locator).click();
-        } catch (org.openqa.selenium.StaleElementReferenceException e) {
-            getElement(locator).click();
+            driver().manage().timeouts().implicitlyWait(Duration.ZERO);
+            return driver().findElements(by).stream().anyMatch(WebElement::isDisplayed);
+        } finally {
+            driver().manage().timeouts().implicitlyWait(previousTimeout);
         }
-        waitForPageToLoad();
     }
+
 
     protected void jsClick(By locator) {
         jsClick(getElement(locator));

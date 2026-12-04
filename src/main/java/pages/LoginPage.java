@@ -1,10 +1,6 @@
 package pages;
 
-import java.time.Duration;
-import java.util.List;
-
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
 
 import config.ConfigManager;
 
@@ -18,12 +14,8 @@ public class LoginPage extends BasePage {
     public void openAndLoginIfNeeded(String urlKey) {
         navigateTo(ConfigManager.getEnv(urlKey));
 
-        driver().manage().timeouts().implicitlyWait(Duration.ZERO);
-        List<WebElement> signInLinks = driver().findElements(HEADER_SIGN_IN_LINK);
-        driver().manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
-
-        if (!signInLinks.isEmpty() && signInLinks.get(0).isDisplayed()) {
-            jsClick(signInLinks.get(0));
+        if (isElementDisplayed(HEADER_SIGN_IN_LINK)) {
+            jsClick(HEADER_SIGN_IN_LINK);
         }
 
         if (isElementPresent(USERNAME_INPUT)) {
