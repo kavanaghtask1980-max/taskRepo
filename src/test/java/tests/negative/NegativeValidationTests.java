@@ -53,29 +53,26 @@ public class NegativeValidationTests extends BaseTest {
                         "Expected OK button to be disabled for invalid input [" + label + "]"
                 );
             }
-            case "EMOJI_ROUNDTRIP" -> {
-                app.log("[Negative] 4-byte UTF-8 Emoji round-trip [" + label + "] => '" + jobName + "'");
-                app.createFreestyleJobViaJs(jobName, "Automated 4-byte emoji UTF-8 round-trip verification");
-                app.verify().titleContains(jobName);
-                app.verify().jobExistsViaApi(jobName);
-
-                app.navigate("url");
-                app.searchJenkins(jobName);
-                app.deleteCurrentJob();
-                app.verify().jobDoesNotExistViaApi(jobName);
-            }
-            case "UTF8_ROUNDTRIP" -> {
-                app.log("[Negative] Multi-byte UTF-8 round-trip [" + label + "] => '" + jobName + "'");
-                app.createFreestyleJob(jobName, "Automated multi-byte UTF-8 round-trip verification");
-                app.verify().titleContains(jobName);
-                app.verify().jobExistsViaApi(jobName);
-
-                app.navigate("url");
-                app.searchJenkins(jobName);
-                app.deleteCurrentJob();
-                app.verify().jobDoesNotExistViaApi(jobName);
-            }
+            case "EMOJI_ROUNDTRIP" -> executeUtf8RoundTrip(label, jobName + "-" + app.getBrowserName(), true);
+            case "UTF8_ROUNDTRIP" -> executeUtf8RoundTrip(label, jobName + "-" + app.getBrowserName(), false);
             default -> Assert.fail("Unknown negative validation category in JSON: " + category);
         }
+    }
+
+    private void executeUtf8RoundTrip(String label, String isolatedJobName, boolean useJsInput) {
+        app.log("[Negative] UTF-8 round-trip [" + label + "] => '" + isolatedJobName + "'");
+        if (useJsInput) {
+            app.createFreestyleJobViaJs(isolatedJobName, "Automated 4-byte emoji UTF-8 round-trip verification");
+        } else {
+            app.createFreestyleJob(isolatedJobName, "Automated multi-byte UTF-8 round-trip verification");
+        }
+
+        app.verify().titleContains(isolatedJobName);
+        app.verify().jobExistsViaApi(isolatedJobName);
+
+        app.navigate("url");
+        app.searchJenkins(isolatedJobName);
+        app.deleteCurrentJob();
+        app.verify().jobDoesNotExistViaApi(isolatedJobName);
     }
 }

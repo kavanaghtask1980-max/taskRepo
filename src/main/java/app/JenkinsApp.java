@@ -1,5 +1,7 @@
 package app;
 
+import org.openqa.selenium.remote.RemoteWebDriver;
+
 import base.BaseEngine;
 import pages.DashboardPage;
 import pages.JobConfigPage;
@@ -38,6 +40,13 @@ public class JenkinsApp extends BaseEngine {
 
     public AccessibilityAuditor audit() {
         return accessibilityAuditor;
+    }
+
+    public String getBrowserName() {
+        if (driver instanceof RemoteWebDriver remote) {
+            return remote.getCapabilities().getBrowserName().replaceAll("\\s+", "-").toLowerCase();
+        }
+        return "local";
     }
 
     // --- Navigation & Authentication (LoginPage) ---
