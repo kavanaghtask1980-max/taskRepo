@@ -57,7 +57,7 @@ jobs:
           mvn clean test-compile
           docker compose config
 
-      - name: Boot Docker Selenium Grid + Chrome Video Recorder
+      - name: Boot Docker Selenium Grid (Chrome Node)
         run: |
           source .env
           mkdir -p videos
@@ -65,7 +65,7 @@ jobs:
           SEL_GID=$(docker run --rm --entrypoint id "selenium/video:${VIDEO_NODE_TAG}" -g)
           sudo chown -R "${SEL_UID}:${SEL_GID}" videos
           sudo chmod 755 videos
-          docker compose --profile record up -d --wait selenium-hub chrome-node chrome-video
+          docker compose up -d --wait selenium-hub chrome-node
 
       - name: Boot Ephemeral Jenkins SUT (With Git Plugin)
         run: |
@@ -108,8 +108,9 @@ jobs:
           echo "::add-mask::${TOKEN_VAL}"
           echo "JENKINS_TOKEN=${TOKEN_VAL}" >> $GITHUB_ENV
 
-      - name: Execute E2E Pyramid Suite
+      - name: Start Video Recorder & Execute E2E Pyramid Suite
         run: |
+          docker compose --profile record up -d chrome-video
           SELECTED_SUITE="${{ inputs.suite || 'all' }}"
           STRICT_A11Y="${{ inputs.strictA11y || 'N' }}"
           COMMON_FLAGS="-Dbrowser=Chrome -Dgrid_run=Y -Dheadless=N -Durl=${SUT_URL} -DstrictA11y=${STRICT_A11Y}"
@@ -161,7 +162,7 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Boot 3-Browser Docker Selenium Grid + Video Recorders
+      - name: Boot 3-Browser Docker Selenium Grid
         run: |
           source .env
           mkdir -p videos
@@ -169,7 +170,7 @@ jobs:
           SEL_GID=$(docker run --rm --entrypoint id "selenium/video:${VIDEO_NODE_TAG}" -g)
           sudo chown -R "${SEL_UID}:${SEL_GID}" videos
           sudo chmod 755 videos
-          docker compose --profile record up -d --wait
+          docker compose up -d --wait selenium-hub chrome-node edge-node firefox-node
 
       - name: Boot Ephemeral Jenkins SUT
         run: |
@@ -211,8 +212,9 @@ jobs:
           echo "::add-mask::${TOKEN_VAL}"
           echo "JENKINS_TOKEN=${TOKEN_VAL}" >> $GITHUB_ENV
 
-      - name: Execute 3-Browser Concurrent Grid Suite
+      - name: Start 3-Browser Video Recorders & Execute Concurrent Grid Suite
         run: |
+          docker compose --profile record up -d chrome-video edge-video firefox-video
           STRICT_A11Y="${{ inputs.strictA11y || 'N' }}"
           mvn test -Pparallel-grid -Dgrid_run=Y -Dheadless=N -Durl=${SUT_URL} -DstrictA11y=${STRICT_A11Y}
 
