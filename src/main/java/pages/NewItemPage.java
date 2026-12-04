@@ -7,7 +7,7 @@ public class NewItemPage extends BasePage {
     private static final By NAME_INPUT = By.id("name");
     private static final By FREESTYLE_CARD = By.xpath("//span[text()='Freestyle project']");
     private static final By OK_BUTTON = By.id("ok-button");
-    private static final By VALIDATION_ERROR = By.cssSelector("#itemname-invalid, #itemname-required");
+    private static final By VALIDATION_ERROR = By.xpath("//*[contains(normalize-space(),'already exists') or contains(normalize-space(),'is an unsafe character')]");
 
     public void open() {
         openRelativePath("view/all/newJob");
