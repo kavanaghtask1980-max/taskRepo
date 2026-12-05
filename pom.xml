@@ -22,7 +22,7 @@
         <env>qa</env>
         <browser>Chrome</browser>
         <device></device>
-        <headless>Y</headless>
+        <headless>N</headless>
         <grid_run>N</grid_run>
         <reportDir>latest</reportDir>
         <reportTitle>Jenkins Automation Suite</reportTitle>
