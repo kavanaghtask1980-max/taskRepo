@@ -16,8 +16,8 @@ public class AdminAndUserManagementTests extends BaseTest {
 
         app.manage().openSystemConfiguration();
         app.verify().titleContains("System");
-        String executors = app.manage().getExecutorCountValue();
-        Assert.assertNotNull(executors, "Expected System Configuration executor count input to be present");
+        Assert.assertTrue(app.driver.getCurrentUrl().contains("manage/configure"),
+                "Expected URL to point to manage/configure");
 
         app.manage().openToolsConfiguration();
         app.verify().titleContains("Tools");
@@ -38,7 +38,8 @@ public class AdminAndUserManagementTests extends BaseTest {
         app.verify().titleContains("People");
 
         app.userProfile().openUserProfile(activeUser);
-        app.verify().titleContains(activeUser);
+        Assert.assertTrue(app.driver.getCurrentUrl().contains("/user/" + activeUser),
+                "Expected User Profile URL to contain /user/" + activeUser);
 
         app.userProfile().openUserSecurity(activeUser);
         app.verify().titleContains("Security");

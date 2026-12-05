@@ -19,11 +19,10 @@ public class LoginPage extends BasePage {
         }
 
         if (getTitle().contains("Sign in") || isElementPresent(USERNAME_INPUT)) {
-            String user = ConfigManager.getEnv("jenkinsUser");
-            String pass = ConfigManager.getEnv("jenkinsPass");
-            type(USERNAME_INPUT, user);
-            type(PASSWORD_INPUT, pass);
+            type(USERNAME_INPUT, ConfigManager.getEnv("jenkinsUser"));
+            type(PASSWORD_INPUT, ConfigManager.getEnv("jenkinsPass"));
             click(SUBMIT_BUTTON);
+            waitFor().until(d -> !d.getTitle().contains("Sign in"));
         }
     }
 }
