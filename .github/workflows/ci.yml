@@ -33,8 +33,6 @@ env:
   JENKINS_USER: ci-admin
   JENKINS_PASS: EphemeralCiPass2026
 
-  
-
 jobs:
   # =========================================================================
   # JOB 1: Full Sequential Execution Pyramid (Smoke -> Sanity -> Regression)
