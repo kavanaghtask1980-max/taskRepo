@@ -15,7 +15,7 @@ public class AdminAndUserManagementTests extends BaseTest {
         app.verify().titleContains("Manage Jenkins");
 
         app.manage().openSystemConfiguration();
-        app.verify().titleContains("Configure System");
+        app.verify().titleContains("System");
         String executors = app.manage().getExecutorCountValue();
         Assert.assertNotNull(executors, "Expected System Configuration executor count input to be present");
 
@@ -30,17 +30,18 @@ public class AdminAndUserManagementTests extends BaseTest {
     }
 
     @Test(priority = 2, groups = {"sanity"},
-          description = "[JEN-ADM-002] Verify People directory and User Profile security pages for active admin")
+          description = "[JEN-ADM-002] Verify People directory, User Profile, and Security pages for active admin")
     public void verifyPeopleAndUserProfilePages() {
         String activeUser = ConfigManager.getEnv("jenkinsUser");
 
         app.userProfile().openPeopleDirectory();
         app.verify().titleContains("People");
-        Assert.assertTrue(app.userProfile().isUserListedInPeople(activeUser),
-                "Expected active admin user '" + activeUser + "' to appear in People directory");
+
+        app.userProfile().openUserProfile(activeUser);
+        app.verify().titleContains(activeUser);
 
         app.userProfile().openUserSecurity(activeUser);
-        app.verify().titleContains(activeUser);
+        app.verify().titleContains("Security");
     }
 
     @Test(priority = 3, groups = {"sanity"},

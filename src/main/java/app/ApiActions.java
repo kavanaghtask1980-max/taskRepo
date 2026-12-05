@@ -33,4 +33,13 @@ public class ApiActions {
         return apiClient.deleteJob(jobName);
     }
 
+    public int triggerBuild(String jobName) {
+        engine.log("[API] Triggering build for job: " + jobName);
+        return apiClient.triggerBuild(jobName);
+    }
+
+    public int triggerParameterizedBuild(String jobName, String paramName, String paramValue) {
+        engine.log("[API] Triggering parameterized build for job: " + jobName + " (" + paramName + "=" + paramValue + ")");
+        return apiClient.triggerParameterizedBuild(jobName, paramName, paramValue);
+    }
 }

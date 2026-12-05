@@ -6,6 +6,7 @@
             <class name="tests.regression.ItemTypesAndCopyTests" />
             <class name="tests.regression.BuildExecutionTests" />
             <class name="tests.regression.CiJobProvisioningTests" />
+            <class name="tests.regression.JobConfigurationVariationsTests" />
             <class name="tests.negative.ConcurrencyAndSessionTests" />
         </classes>
     </test>

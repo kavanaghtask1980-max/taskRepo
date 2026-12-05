@@ -20,10 +20,12 @@
 
         <!-- Default Execution Flags (Override any of these via -Dflag=value on CLI) -->
         <env>qa</env>
-        <browser></browser>
+        <browser>Chrome</browser>
         <device></device>
-        <headless>N</headless>
+        <headless>Y</headless>
         <grid_run>N</grid_run>
+        <reportDir>latest</reportDir>
+        <reportTitle>Jenkins Automation Suite</reportTitle>
     </properties>
 
     <dependencies>
@@ -81,6 +83,8 @@
                         <device>${device}</device>
                         <headless>${headless}</headless>
                         <grid_run>${grid_run}</grid_run>
+                        <reportDir>${reportDir}</reportDir>
+                        <reportTitle>${reportTitle}</reportTitle>
                     </systemPropertyVariables>
                     <properties>
                         <property>
@@ -182,6 +186,27 @@
                         <configuration>
                             <suiteXmlFiles>
                                 <suiteXmlFile>src/test/resources/suites/parallelGridSuite.xml</suiteXmlFile>
+                            </suiteXmlFiles>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>a11y</id>
+            <properties>
+                <reportDir>a11y-compliance</reportDir>
+                <reportTitle>WCAG 2.1 AA Accessibility Compliance Audit</reportTitle>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <suiteXmlFiles>
+                                <suiteXmlFile>src/test/resources/suites/a11ySuite.xml</suiteXmlFile>
                             </suiteXmlFiles>
                         </configuration>
                     </plugin>

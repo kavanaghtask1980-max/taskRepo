@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="Wcag21ComplianceSuite" verbose="1">
+    <test name="WCAG 2.1 AA Full-Site Accessibility Compliance Audit">
+        <classes>
+            <class name="tests.sanity.AccessibilityComplianceTests" />
+        </classes>
+    </test>
+</suite>

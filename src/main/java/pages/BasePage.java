@@ -5,6 +5,8 @@ import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
@@ -47,6 +49,11 @@ public abstract class BasePage {
         navigateTo(getBaseUrl() + cleanPath);
     }
 
+    public void openRoute(String relativePath) {
+        openRelativePath(relativePath);
+    }
+
+
     public String getTitle() {
         return driver().getTitle();
     }
@@ -56,11 +63,17 @@ public abstract class BasePage {
             waitFor().until(ExpectedConditions.presenceOfElementLocated(by));
             waitFor().until(ExpectedConditions.visibilityOfElementLocated(by));
             return driver().findElement(by);
-        } catch (org.openqa.selenium.TimeoutException e) {
+        } catch (TimeoutException e) {
             throw new RuntimeException(
                     "Timed out after 15s waiting for visible element [" + by + "] on page '" + getTitle() + "'", e
             );
         }
+    }
+
+    protected WebElement scrollIntoView(By by) {
+        WebElement element = waitFor().until(ExpectedConditions.presenceOfElementLocated(by));
+        js().executeScript("arguments[0].scrollIntoView({block:'center'});", element);
+        return element;
     }
 
     protected boolean isElementPresent(By by) {
@@ -86,7 +99,7 @@ public abstract class BasePage {
     protected void click(By locator) {
         try {
             getElement(locator).click();
-        } catch (org.openqa.selenium.StaleElementReferenceException e) {
+        } catch (StaleElementReferenceException e) {
             getElement(locator).click();
         }
         waitForPageToLoad();
@@ -129,7 +142,7 @@ public abstract class BasePage {
     }
 
     protected void typeViaJsAndBlur(By locator, String text) {
-        WebElement element = getElement(locator);
+        WebElement element = scrollIntoView(locator);
         js().executeScript(
                 "arguments[0].value = arguments[1];"
                 + "arguments[0].dispatchEvent(new Event('input', { bubbles: true }));"
@@ -156,7 +169,6 @@ public abstract class BasePage {
             return null;
         });
     }
-
 
     protected String getNonEmptyText(By locator) {
         return getElement(locator).getText().trim();
@@ -200,7 +212,6 @@ public abstract class BasePage {
         }
         throw new RuntimeException("No paired control found matching href fragment: " + expectedHrefFragment);
     }
-
 
     private void waitForPageToLoad() {
         try {

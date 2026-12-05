@@ -39,7 +39,7 @@ public class NewItemPage extends BasePage {
     }
 
     public void enterCopyFromItem(String sourceJobName) {
-        typeAndBlur(COPY_FROM_INPUT, sourceJobName);
+        typeViaJsAndBlur(COPY_FROM_INPUT, sourceJobName);
     }
 
     public void selectFreestyleProject() {
@@ -47,23 +47,23 @@ public class NewItemPage extends BasePage {
     }
 
     public void selectPipelineProject() {
-        click(PIPELINE_CARD);
+        jsClick(PIPELINE_CARD);
     }
 
     public void selectMultiConfigurationProject() {
-        click(MULTI_CONFIG_CARD);
+        jsClick(MULTI_CONFIG_CARD);
     }
 
     public void selectFolder() {
-        click(FOLDER_CARD);
+        jsClick(FOLDER_CARD);
     }
 
     public void selectMultibranchPipeline() {
-        click(MULTIBRANCH_PIPELINE_CARD);
+        jsClick(MULTIBRANCH_PIPELINE_CARD);
     }
 
     public void selectOrganizationFolder() {
-        click(ORG_FOLDER_CARD);
+        jsClick(ORG_FOLDER_CARD);
     }
 
     public void enterNameAndSelectFreestyle(String jobName) {

@@ -95,6 +95,27 @@ public class JenkinsApiClient {
         return response.statusCode();
     }
 
+    public int triggerBuild(String jobName) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "job/" + encodeUrlSegment(jobName) + "/build"))
+                .header("Authorization", authHeader)
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+
+        return sendRequest(request, "Failed to trigger build via API for: " + jobName).statusCode();
+    }
+
+    public int triggerParameterizedBuild(String jobName, String paramName, String paramValue) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "job/" + encodeUrlSegment(jobName) + "/buildWithParameters?"
+                        + encodeUrlSegment(paramName) + "=" + encodeUrlSegment(paramValue)))
+                .header("Authorization", authHeader)
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+
+        return sendRequest(request, "Failed to trigger parameterized build via API for: " + jobName).statusCode();
+    }
+
     public int createFreestyleJobViaApi(String jobName, String description) {
         String configXml = """
                 <?xml version='1.1' encoding='UTF-8'?>
@@ -138,7 +159,6 @@ public class JenkinsApiClient {
 
         return sendRequest(request, "Failed unauthenticated POST to: " + relativePath).statusCode();
     }
-
 
     public int getEndpointStatus(String relativePath, boolean authenticated) {
         HttpRequest.Builder builder = HttpRequest.newBuilder()

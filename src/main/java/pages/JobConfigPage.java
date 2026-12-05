@@ -1,6 +1,5 @@
 package pages;
 
-
 import org.openqa.selenium.By;
 
 public class JobConfigPage extends BasePage {
@@ -25,6 +24,21 @@ public class JobConfigPage extends BasePage {
     private static final By ADD_POST_BUILD_BUTTON = By.xpath("//button[contains(normalize-space(),'Add post-build action')]");
     private static final By ARCHIVE_OPTION_BUTTON = By.xpath("//button[contains(normalize-space(),'Archive the artifacts')]");
     private static final By ARTIFACTS_INPUT = By.name("_.artifacts");
+
+    private static final By PARAMETERIZED_CHECKBOX_LABEL = By.xpath("//label[normalize-space()='This project is parameterized']");
+    private static final By ADD_PARAMETER_BUTTON = By.xpath("//button[contains(normalize-space(),'Add Parameter')]");
+    private static final By STRING_PARAM_OPTION = By.xpath("//button[contains(normalize-space(),'String Parameter')]");
+    private static final By PARAM_NAME_INPUT = By.name("parameter.name");
+    private static final By PARAM_DEFAULT_INPUT = By.name("parameter.defaultValue");
+    private static final By PARAM_DESC_INPUT = By.name("parameter.description");
+
+    private static final By BUILD_PERIODICALLY_LABEL = By.xpath("//label[normalize-space()='Build periodically']");
+    private static final By PERIODIC_SCHEDULE_INPUT = By.name("_.spec");
+
+    private static final By ENABLE_SWITCH_INPUT = By.name("enable");
+    
+    private static final By DISABLED_WARNING_BANNER = By.cssSelector("form[action='enable'], #disabled-message, .warning");
+    private static final By BUILD_WITH_PARAMS_LINK = By.cssSelector("a[href*='/build?']");
 
     private static final By BUILD_CONTAINER = By.cssSelector("div.app-builds-container__items");
     private static final By BUILD_REVEAL_BUTTONS = By.cssSelector("button.jenkins-card__reveal.jenkins-jumplist-link");
@@ -56,23 +70,59 @@ public class JobConfigPage extends BasePage {
         clickSave();
     }
 
+    public void createParameterizedFreestyleJob(
+            String jobName,
+            String description,
+            String paramName,
+            String defaultValue,
+            String paramDescription) {
+
+        newItemPage.startFreestyleJob(jobName);
+        enterDescription(description);
+
+        jsClick(PARAMETERIZED_CHECKBOX_LABEL);
+        jsClick(ADD_PARAMETER_BUTTON);
+        jsClick(STRING_PARAM_OPTION);
+
+        typeFirstVisible(PARAM_NAME_INPUT, paramName);
+        typeFirstVisible(PARAM_DEFAULT_INPUT, defaultValue);
+        typeFirstVisible(PARAM_DESC_INPUT, paramDescription);
+
+        clickSave();
+    }
+
+    public void createScheduledCronJob(String jobName, String description, String cronExpression) {
+        newItemPage.startFreestyleJob(jobName);
+        enterDescription(description);
+
+        jsClick(BUILD_PERIODICALLY_LABEL);
+        typeFirstVisible(PERIODIC_SCHEDULE_INPUT, cronExpression);
+
+        clickSave();
+    }
+
+    public boolean isBuildWithParametersVisible() {
+        return isElementDisplayed(BUILD_WITH_PARAMS_LINK);
+    }
+
+    public void toggleProjectEnabledState(String jobName) {
+        openJobConfigurePage(jobName);
+        jsClick(ENABLE_SWITCH_INPUT);
+        clickSave();
+    }
+
+    public boolean isProjectDisabledBannerVisible() {
+        return isElementDisplayed(DISABLED_WARNING_BANNER);
+    }
+
     public void deleteCurrentJob() {
         click(DELETE_LINK);
         click(CONFIRM_DELETE_BUTTON);
     }
 
-    public void seedFreestyleJobIfMissing(String jobName, String description, DashboardPage dashboard) {
-        if (dashboard.isJobListed(jobName)) {
-            return;
-        }
-        createFreestyleJob(jobName, description);
-        openRelativePath("");
-    }
-
     public void openBuildHistoryMenu(String buildNumber) {
         clickButtonPairedWithLinkHref(BUILD_CONTAINER, BUILD_REVEAL_BUTTONS, BUILD_ITEM_LINKS, 1, buildNumber);
     }
-
 
     public void createConfiguredCiJob(
             String jobName,
