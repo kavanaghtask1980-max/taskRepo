@@ -31,7 +31,8 @@ env:
   SUT_HOST: jenkins-sut
   SUT_URL: http://jenkins-sut:8080/
   JENKINS_USER: ${{ secrets.JENKINS_USER || 'kavanaghtom1980' }}
-  JENKINS_PASS: ${{ secrets.JENKINS_PASS || 'CiAdminPass123!' }}
+  JENKINS_PASS: ${{ secrets.JENKINS_PASS || 'CiAdminPass2026' }}
+
 
 jobs:
   # =========================================================================
